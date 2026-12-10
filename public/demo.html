@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>berthpass demo</title>
+<style>
+  @font-face { font-family: "Plus Jakarta Sans"; src: url(/assets/fonts/plus-jakarta-sans.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url(/assets/fonts/jetbrains-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  /* Same neutrals and type as the dashboard. The widget inherits this page's font, like it will on your site. */
+  :root { --bg: #f5f6fa; --card: #ffffff; --raised: #f2f4f7; --ink: #101828; --ink-2: #475467; --ink-3: #667085; --line: #e4e7ec; --accent: #4f46e5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 24px; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .scene { position: relative; min-height: 340px; display: flex; align-items: flex-end; overflow: hidden; background: #0c111d; }
+  .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,17,29,0.88) 0%, rgba(12,17,29,0.55) 45%, rgba(12,17,29,0.1) 100%); }
+  .scene .in { position: relative; z-index: 1; max-width: 1120px; width: 100%; margin: 0 auto; padding: 64px 24px 120px; color: #fff; }
+  .scene h1 { font-size: 40px; line-height: 48px; font-weight: 800; margin: 0 0 12px; max-width: 32rem; letter-spacing: -0.01em; text-wrap: balance; }
+  .scene p { color: rgba(255,255,255,0.8); margin: 0; max-width: 30rem; font-size: 16px; line-height: 26px; text-wrap: pretty; }
+  main { position: relative; z-index: 2; max-width: 1120px; margin: -88px auto 0; padding: 0 24px 64px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 32px; align-items: start; }
+  main > section { min-width: 0; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 1px 2px rgba(16,24,40,0.05); }
+  .widget { box-shadow: 0 24px 48px -16px rgba(16,24,40,0.25); }
+  h2 { font-size: 16px; line-height: 24px; font-weight: 700; margin: 0 0 4px; }
+  .sub { color: var(--ink-3); font-size: 14px; margin: 0 0 16px; }
+  pre, .log { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 21px; border-radius: 12px; margin: 0; }
+  pre { background: #0c111d; color: #e4e7ec; padding: 18px 20px; overflow-x: auto; }
+  .log { background: var(--raised); padding: 16px; min-height: 64px; white-space: pre-wrap; word-break: break-all; color: var(--ink-2); }
+  hr { border: 0; height: 1px; background: var(--line); margin: 24px 0; }
+  a { color: var(--accent); text-underline-offset: 3px; font-size: 14px; font-weight: 600; }
+  .foot { margin-top: 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; margin-top: -64px; padding: 0 16px 48px; gap: 24px; }
+    main > section:last-child { order: -1; }
+    .scene .in { padding: 48px 16px 96px; }
+    .scene h1 { font-size: 30px; line-height: 38px; }
+    .panel { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<header class="scene">
+  <img src="/assets/img/workspace.jpg" alt="" width="1400" height="700">
+  <div class="in">
+    <h1>One-time codes on WhatsApp, email and SMS</h1>
+    <p>This is the drop-in widget for sites without a backend. Apps with a server call the API instead.</p>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <h2>Embed code</h2>
+    <p class="sub">Paste into any page, or an Elementor HTML widget</p>
+    <pre>&lt;div data-berthpass data-public-key="{{PUBLIC_KEY}}"
+     data-collect-name="true"&gt;&lt;/div&gt;
+&lt;script src="{{BASE}}/widget.js" async&gt;&lt;/script&gt;</pre>
+    <hr>
+    <h2>berthpass:verified event</h2>
+    <p class="sub">Fires on the page when the visitor confirms</p>
+    <div class="log" id="log">Waiting for a verification</div>
+    <div class="foot"><a href="/admin">Open the dashboard</a><span>Photo: Unsplash</span></div>
+  </section>
+  <section class="panel widget">
+    <div data-berthpass data-public-key="{{PUBLIC_KEY}}" data-collect-name="true" data-surface="flat"></div>
+  </section>
+</main>
+<script src="/widget.js"></script>
+<script>
+  document.addEventListener('berthpass:verified', function (e) {
+    document.getElementById('log').textContent = JSON.stringify(e.detail, null, 2);
+  });
+</script>
+</body>
+</html>

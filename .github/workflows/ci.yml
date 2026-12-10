@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22.x', '24.x']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, mbstring
+      - run: npm ci
+      - run: npm audit --omit=dev
+      - run: npm test
+      - name: Lint the WordPress plugin
+        run: for f in $(find wordpress -name '*.php'); do php -l "$f"; done
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - run: npm ci
+      - name: Start berthpass in dry run
+        run: |
+          DRY_RUN=true ADMIN_PASSWORD=ci-password-for-tests BERTHPASS_ENV_FILE=/nonexistent PORT=8787 PUBLIC_URL=http://127.0.0.1:8787 \
+            nohup npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8787/healthz && break; sleep 1; done
+          key=$(grep -o 'sk_[A-Za-z0-9]\{40\}' server.log | head -1)
+          echo "::add-mask::$key"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+        id: boot
+      - name: Audit it with the action itself
+        id: audit
+        uses: ./
+        with:
+          url: http://127.0.0.1:8787
+          secret-key: ${{ steps.boot.outputs.key }}
+          fail-on: error
+      - run: echo "passed=${{ steps.audit.outputs.passed }} warnings=${{ steps.audit.outputs.warnings }} failed=${{ steps.audit.outputs.failed }}"

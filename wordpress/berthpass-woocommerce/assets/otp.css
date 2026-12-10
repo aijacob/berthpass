@@ -1,0 +1,24 @@
+/* OTP step. Inherits the theme font and colours; only layout and a few neutrals are set. */
+.bpass-step { --bpass-accent: #4f46e5; margin: 0 0 16px; padding: 14px 16px; border: 1px solid rgba(16, 24, 40, 0.14); border-radius: 10px; background: rgba(16, 24, 40, 0.02); font-size: 14px; line-height: 1.45; }
+.bpass-step * { box-sizing: border-box; }
+.bpass-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.bpass-icon { width: 32px; height: 32px; flex: none; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--bpass-accent) 12%, transparent); color: var(--bpass-accent); }
+.bpass-icon svg { width: 16px; height: 16px; }
+.bpass-text { opacity: 0.85; }
+.bpass-step .bpass-btn { margin: 0; min-height: 40px; padding: 0 16px; border-radius: 8px; cursor: pointer; }
+.bpass-step .bpass-btn:disabled { opacity: 0.6; cursor: default; }
+.bpass-line { display: flex; gap: 8px; }
+.bpass-step .bpass-code { flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 20px; letter-spacing: 0.35em; text-align: center; border-radius: 8px; }
+.bpass-foot { margin-top: 8px; }
+.bpass-step .bpass-link { background: none; border: 0; padding: 0; margin: 0; color: var(--bpass-accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; box-shadow: none; min-height: 0; }
+.bpass-step .bpass-link:disabled { color: inherit; opacity: 0.6; cursor: default; font-weight: 400; }
+.bpass-err { margin: 8px 0 0 !important; color: #d92d20; min-height: 0; }
+.bpass-err:empty { display: none; }
+.bpass-step[data-phase="verified"] { padding: 10px 14px; border-color: rgba(7, 148, 85, 0.35); background: rgba(7, 148, 85, 0.06); }
+.bpass-ok { display: flex; align-items: center; gap: 8px; color: #067647; font-weight: 600; }
+.bpass-ok svg { width: 18px; height: 18px; flex: none; }
+.bpass-ok .bpass-link { margin-left: auto; }
+/* wp-login.php register screen */
+.login .bpass-step { margin-bottom: 16px; }
+.login .bpass-step .bpass-btn { width: 100%; }
+@media (max-width: 480px) { .bpass-line { flex-direction: column; } .bpass-step .bpass-btn { width: 100%; } }

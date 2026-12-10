@@ -1,0 +1,35 @@
+name: berthpass deployment audit
+description: Security audit for a self-hosted berthpass OTP server. HTTPS, headers, key and origin boundaries, input limits and OTP rules.
+author: Old Port
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  url:
+    description: Base URL of your berthpass server, for example https://otp.yourdomain.com
+    required: true
+  public-key:
+    description: An app's public key (pk_...). Adds the widget origin check.
+    required: false
+    default: ''
+  secret-key:
+    description: An app's secret key (sk_...), from a repository secret. Adds read-only checks of the app's OTP rules. Never printed.
+    required: false
+    default: ''
+  fail-on:
+    description: Fail the step on "error" (default), "warning", or "never".
+    required: false
+    default: error
+
+outputs:
+  passed:
+    description: Number of checks that passed.
+  warnings:
+    description: Number of warnings.
+  failed:
+    description: Number of failed checks.
+
+runs:
+  using: node24
+  main: scripts/audit.mjs

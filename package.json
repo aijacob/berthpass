@@ -1,0 +1,46 @@
+{
+  "name": "berthpass",
+  "version": "1.2.0",
+  "description": "Self-hosted OTP verification by email, WhatsApp and SMS: REST API, SDKs, widget, WordPress and Shopify integrations, MCP server and a deployment audit.",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "berthpass-audit": "scripts/audit.mjs"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning test/e2e.mjs",
+    "audit": "node scripts/audit.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "otp",
+    "verification",
+    "2fa",
+    "email-verification",
+    "whatsapp",
+    "sms",
+    "twilio-verify-alternative",
+    "self-hosted",
+    "woocommerce",
+    "shopify",
+    "mcp",
+    "github-action"
+  ],
+  "author": "Old Port Solutions LLC (https://oldport.ae)",
+  "license": "MIT",
+  "dependencies": {
+    "nodemailer": "^10.6.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aijacob/berthpass.git"
+  },
+  "homepage": "https://github.com/aijacob/berthpass#readme",
+  "bugs": {
+    "url": "https://github.com/aijacob/berthpass/issues"
+  }
+}

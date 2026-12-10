@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>berthpass</title>
+<script>
+  try { var t = localStorage.getItem('bp_theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<style>
+@font-face { font-family: "Plus Jakarta Sans"; src: url(/assets/fonts/plus-jakarta-sans.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(/assets/fonts/jetbrains-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(/assets/fonts/jetbrains-mono-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+
+/* berthpass dashboard
+   Type: Plus Jakarta Sans 400-800 for everything, JetBrains Mono for keys and code.
+   Grid: 4px. Cards 14px radius, controls 10px. Accent is set from Branding (default indigo). */
+:root {
+  --accent: #4f46e5; --on-accent: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 28%, transparent);
+  --accent-ink: color-mix(in srgb, var(--accent) 88%, #000);
+  --bg: #f5f6fa; --card: #ffffff; --raised: #f2f4f7; --sunken: #f9fafb;
+  --ink: #101828; --ink-2: #475467; --ink-3: #667085;
+  --line: #e4e7ec; --line-2: #d0d5dd;
+  --ok: #067647; --ok-soft: #ecfdf3; --warn: #b54708; --warn-soft: #fffaeb; --bad: #b42318; --bad-soft: #fef3f2; --get: #175cd3;
+  --side: #0c111d; --side-2: #161b26; --side-ink: #cecfd2; --side-ink-2: #94969c; --side-line: #1f242f;
+  --shadow: 0 1px 2px rgba(16,24,40,0.05);
+  --shadow-pop: 0 20px 48px -12px rgba(16,24,40,0.25);
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0c0e14; --card: #13161f; --raised: #1b1f2a; --sunken: #10131b;
+  --ink: #f5f5f6; --ink-2: #b4b8c3; --ink-3: #8a8f9c;
+  --line: #232837; --line-2: #313848;
+  --ok: #47cd89; --ok-soft: rgba(71,205,137,0.12); --warn: #fdb022; --warn-soft: rgba(253,176,34,0.12); --bad: #f97066; --bad-soft: rgba(249,112,102,0.12);
+  --side: #07090e; --side-2: #121621; --side-line: #191d28;
+  --shadow: none; --shadow-pop: 0 24px 56px -12px rgba(0,0,0,0.6);
+  --accent-ink: color-mix(in srgb, var(--accent) 45%, #fff); --get: #84caff;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0e14; --card: #13161f; --raised: #1b1f2a; --sunken: #10131b;
+    --ink: #f5f5f6; --ink-2: #b4b8c3; --ink-3: #8a8f9c;
+    --line: #232837; --line-2: #313848;
+    --ok: #47cd89; --ok-soft: rgba(71,205,137,0.12); --warn: #fdb022; --warn-soft: rgba(253,176,34,0.12); --bad: #f97066; --bad-soft: rgba(249,112,102,0.12);
+    --side: #07090e; --side-2: #121621; --side-line: #191d28;
+    --shadow: none; --shadow-pop: 0 24px 56px -12px rgba(0,0,0,0.6);
+    --accent-ink: color-mix(in srgb, var(--accent) 45%, #fff); --get: #84caff;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent-ink); text-underline-offset: 3px; }
+code, .mono { font-family: var(--mono); font-size: 13px; }
+code { background: var(--raised); padding: 1px 6px; border-radius: 6px; }
+.hidden { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg.i { width: 18px; height: 18px; flex: none; }
+
+/* ---------- Sign in ---------- */
+.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.login-photo { position: relative; overflow: hidden; background: #0c111d; }
+.login-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.login-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,17,29,0.15) 0%, rgba(12,17,29,0.05) 40%, rgba(12,17,29,0.85) 100%); }
+.login-photo .brand-row { position: absolute; top: 32px; left: 40px; z-index: 2; color: #fff; }
+.login-photo .caption { position: absolute; left: 40px; right: 40px; bottom: 40px; z-index: 2; color: #fff; }
+.login-photo .caption h2 { margin: 0 0 8px; font-size: 30px; line-height: 38px; font-weight: 700; max-width: 26rem; }
+.login-photo .caption p { margin: 0; color: rgba(255,255,255,0.78); max-width: 26rem; font-size: 15px; line-height: 24px; }
+.otp-float { position: absolute; z-index: 2; top: 30%; right: 40px; width: 260px; background: rgba(255,255,255,0.96); color: #101828; border-radius: 16px; padding: 16px; box-shadow: 0 24px 48px -12px rgba(0,0,0,0.45); }
+.otp-float .top { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+.otp-float .chip { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+.otp-float .cells { display: flex; gap: 6px; margin: 14px 0 12px; }
+.otp-float .cells span { flex: 1; height: 40px; border-radius: 8px; background: #f2f4f7; display: grid; place-items: center; font-family: var(--mono); font-size: 18px; font-weight: 500; }
+.otp-float .ok { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #079455; background: #ecfdf3; padding: 4px 10px; border-radius: 999px; }
+.otp-float .ok svg.i { width: 14px; height: 14px; }
+.login-main { display: grid; place-items: center; padding: 32px 24px; }
+.login form { width: 100%; max-width: 380px; }
+.login h1 { font-size: 30px; line-height: 38px; font-weight: 700; margin: 0 0 8px; }
+.brand-row { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+.brand-row img { height: 28px; width: auto; }
+.brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+.brand-mark svg.i { width: 17px; height: 17px; }
+
+/* ---------- Shell ---------- */
+.shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; background: linear-gradient(90deg, var(--side) 252px, var(--bg) 252px); }
+.side { background: var(--side); color: var(--side-ink); padding: 20px 12px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.side .brand-row { color: #fff; padding: 4px 12px 20px; }
+.nav-label { font-size: 12px; font-weight: 600; color: var(--side-ink-2); padding: 20px 12px 8px; }
+.nav button { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 0; height: 38px; padding: 0 12px; margin-bottom: 2px; border-radius: 9px; cursor: pointer; color: var(--side-ink); font-weight: 500; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+.nav button svg { color: var(--side-ink-2); }
+.nav button:hover { background: var(--side-2); color: #fff; }
+.nav button[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+.nav button[aria-current="page"] svg { color: var(--on-accent); }
+.side-foot { margin-top: auto; padding: 16px 4px 0; border-top: 1px solid var(--side-line); display: flex; flex-direction: column; gap: 12px; }
+.who { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--side-2); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.who .email { font-size: 13px; color: var(--side-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side .seg { background: var(--side-2); }
+.side .seg button { color: var(--side-ink-2); }
+.side .seg button[aria-pressed="true"] { background: var(--side-line); color: #fff; box-shadow: none; }
+.side .btn { background: transparent; border-color: var(--side-line); color: var(--side-ink); box-shadow: none; }
+.side .btn:hover { background: var(--side-2); }
+.main { padding: 32px 40px 80px; min-width: 0; }
+.main > section { max-width: 1240px; margin: 0 auto; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.page-head h1 { font-size: 26px; line-height: 34px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+.page-head p { margin: 4px 0 0; color: var(--ink-2); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* ---------- Controls ---------- */
+.input, select.input, textarea.input { width: 100%; background: var(--card); border: 1px solid var(--line-2); border-radius: 10px; padding: 0 14px; height: 44px; outline: none; min-width: 0; box-shadow: var(--shadow); transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease); }
+.filters .input { width: auto; height: 40px; }
+select.input { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23667085' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
+textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height: 22px; }
+.input:focus, .input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); outline: none; }
+.input.mono { font-family: var(--mono); }
+.input-suffix { position: relative; }
+.input-suffix .input { padding-right: 84px; }
+.input-suffix span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-size: 13px; pointer-events: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line-2); background: var(--card); height: 40px; padding: 0 16px; border-radius: 10px; cursor: pointer; font-weight: 600; text-decoration: none; white-space: nowrap; color: var(--ink); box-shadow: var(--shadow); transition: background-color 120ms var(--ease), border-color 120ms var(--ease), transform 120ms var(--ease), opacity 120ms var(--ease); }
+.btn:hover { background: var(--raised); }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn svg.i { width: 16px; height: 16px; }
+.btn-primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent); opacity: .9; }
+.btn-ghost { border-color: transparent; background: transparent; box-shadow: none; color: var(--ink-2); }
+.btn-ghost:hover { background: var(--raised); color: var(--ink); }
+.btn-danger { color: var(--bad); }
+.btn-danger:hover { background: var(--bad-soft); }
+.btn-danger-solid { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn-block { width: 100%; height: 44px; }
+.seg { display: inline-flex; padding: 4px; gap: 2px; background: var(--raised); border-radius: 10px; flex-wrap: wrap; }
+.seg button { white-space: nowrap; border: 0; background: transparent; height: 32px; padding: 0 14px; border-radius: 7px; cursor: pointer; color: var(--ink-2); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(16,24,40,0.1); }
+.seg.icon button { width: 34px; padding: 0; justify-content: center; }
+input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex: none; }
+.switch { position: relative; width: 52px; height: 30px; flex: none; display: inline-block; }
+.switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 15px; background: var(--line-2); transition: background-color 160ms var(--ease); }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(16,24,40,0.2); transition: transform 160ms var(--ease); }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(22px); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch.sm { width: 40px; height: 24px; }
+.switch.sm span::after { width: 18px; height: 18px; }
+.switch.sm input:checked + span::after { transform: translateX(16px); }
+.toggle-state { min-width: 32px; font-weight: 700; font-size: 13px; color: var(--ink-3); }
+.toggle-state.on { color: var(--accent-ink); }
+
+/* ---------- Panels (section cards) ---------- */
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.panel-head { display: flex; align-items: center; gap: 14px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
+.panel-head p { margin: 2px 0 0; font-size: 13px; color: var(--ink-3); }
+.panel-head .end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.ichip { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink); flex: none; }
+.ichip svg.i { width: 20px; height: 20px; }
+.ichip.ok { background: var(--ok-soft); color: var(--ok); }
+.ichip.warn { background: var(--warn-soft); color: var(--warn); }
+.ichip.bad { background: var(--bad-soft); color: var(--bad); }
+.panel-body { padding: 24px; }
+.panel-foot { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); background: var(--sunken); border-radius: 0 0 14px 14px; }
+.panel-foot .note { margin-right: auto; color: var(--ink-3); font-size: 13px; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
+.split > *, .editor > *, .g2 > *, .g3 > *, .g4 > * { min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.stack > * { min-width: 0; }
+.span-2 { grid-column: 1 / -1; }
+
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.field > label, .field > .label { font-size: 14px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.help { font-size: 13px; line-height: 18px; color: var(--ink-3); margin: 0; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.toggle-row h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+.toggle-row p { margin: 0; color: var(--ink-2); max-width: 40rem; line-height: 22px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.muted { color: var(--ink-3); }
+.soft { color: var(--ink-2); }
+.strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tip { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--ink-3); cursor: help; }
+.tip svg.i { width: 13px; height: 13px; }
+.tip:hover::after, .tip:focus::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 260px; padding: 10px 12px; border-radius: 10px; background: var(--ink); color: var(--card); font-size: 12px; line-height: 17px; font-weight: 500; z-index: 5; box-shadow: var(--shadow-pop); }
+
+/* Stats */
+.kpi { padding: 20px 24px; }
+.kpi .top { display: flex; align-items: center; gap: 12px; color: var(--ink-2); font-weight: 600; }
+.kpi .value { font-size: 30px; line-height: 38px; font-weight: 700; margin-top: 16px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.kpi .sub { color: var(--ink-3); font-size: 13px; margin-top: 4px; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-3); font-weight: 500; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.bars li { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; }
+.bars .name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.bars .track { grid-column: 1 / -1; height: 6px; background: var(--raised); border-radius: 3px; overflow: hidden; }
+.bars .fill { height: 100%; background: var(--accent); border-radius: 3px; }
+.ch-dot { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.ch-dot svg.i { width: 15px; height: 15px; }
+.ch-email { background: rgba(46,144,250,0.12); color: #1570ef; }
+.ch-whatsapp { background: rgba(23,178,106,0.12); color: #079455; }
+.ch-sms { background: rgba(247,144,9,0.14); color: #dc6803; }
+.ichip.ch-email, .ichip.ch-whatsapp, .ichip.ch-sms { width: 40px; height: 40px; border-radius: 11px; }
+.ichip.ch-email svg.i, .ichip.ch-whatsapp svg.i, .ichip.ch-sms svg.i { width: 20px; height: 20px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; color: var(--ink-3); font-weight: 600; padding: 12px 20px; background: var(--sunken); border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 14px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background-color 120ms var(--ease); }
+tbody tr:hover { background: var(--sunken); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.sub-id { display: block; font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.sub-id.sans { font-family: var(--sans); }
+.cell-ch { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--raised); white-space: nowrap; color: var(--ink-2); }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.plain::before { display: none; }
+.pill-ok { background: var(--ok-soft); color: var(--ok); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-bad { background: var(--bad-soft); color: var(--bad); }
+.pill-accent { background: var(--accent-soft); color: var(--accent-ink); }
+
+/* App hero (from the plugin reference) */
+.hero { position: relative; overflow: hidden; border-radius: 20px; padding: 28px 32px; color: var(--on-accent); background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 78%, #000) 100%); display: flex; align-items: center; gap: 24px; }
+.hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--on-accent) 22%, transparent) 1px, transparent 1.4px); background-size: 18px 18px; mask-image: linear-gradient(90deg, transparent 45%, #000 100%); -webkit-mask-image: linear-gradient(90deg, transparent 45%, #000 100%); pointer-events: none; }
+.hero-icon { position: relative; width: 72px; height: 72px; border-radius: 20px; background: color-mix(in srgb, var(--on-accent) 16%, transparent); display: grid; place-items: center; flex: none; }
+.hero-icon svg.i { width: 34px; height: 34px; }
+.hero h1 { position: relative; margin: 0; font-size: 28px; line-height: 36px; font-weight: 800; letter-spacing: -0.01em; }
+.hero p { position: relative; margin: 6px 0 0; opacity: .86; font-size: 15px; }
+.hero .status { position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--on-accent) 16%, transparent); font-weight: 700; white-space: nowrap; }
+.hero .status i { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+.hero .status.off i { background: #fbbf24; }
+.crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); background: none; border: 0; padding: 0; cursor: pointer; font-weight: 600; margin-bottom: 16px; }
+.crumb:hover { color: var(--ink); }
+.tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); margin: 16px 0 24px; overflow-x: auto; }
+.tabs button { border: 0; background: none; padding: 14px 16px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--ink-3); font-weight: 600; cursor: pointer; white-space: nowrap; transition: color 120ms var(--ease), border-color 120ms var(--ease); }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--accent-ink); border-bottom-color: var(--accent); }
+
+/* Channel cards (Twilio reference) */
+.ch-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ch-card { position: relative; border: 1px solid var(--line-2); border-radius: 12px; padding: 18px 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; background: var(--card); transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease); }
+.ch-card:hover { border-color: var(--ink-3); }
+.ch-card.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ch-card .nm { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.ch-card .cost { font-size: 12px; color: var(--ink-3); text-align: center; line-height: 16px; min-height: 32px; }
+.ch-card .switch { pointer-events: none; }
+.ch-card input.real { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; width: 100%; height: 100%; z-index: 2; }
+.ch-card:has(input.real:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cat-h { font-size: 13px; font-weight: 700; color: var(--ink-3); margin: 28px 0 12px; }
+.cat-h:first-of-type { margin-top: 4px; }
+.pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pf-card { display: flex; align-items: center; gap: 14px; padding: 16px; text-align: left; cursor: pointer; font: inherit; color: inherit; min-width: 0; transition: border-color 120ms var(--ease); }
+.pf-card:hover { border-color: var(--line-2); }
+.pf-mono { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; letter-spacing: -0.02em; flex: none; }
+.pf-mono.sm { width: 32px; height: 32px; border-radius: 9px; font-size: 12px; }
+.pf-text { flex: 1; min-width: 0; }
+.pf-text b { display: block; font-weight: 700; }
+.pf-text small { display: block; color: var(--ink-3); font-size: 12px; line-height: 17px; margin-top: 2px; }
+.sub-h { font-size: 15px; font-weight: 700; margin: 0 0 14px; }
+.kind-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kind-card { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--line-2); border-radius: 12px; cursor: pointer; transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease); }
+.kind-card:hover { border-color: var(--ink-3); }
+.kind-card input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.kind-card:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.kind-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kind-card .ichip { width: 36px; height: 36px; border-radius: 10px; }
+.kind-card .ichip svg.i { width: 18px; height: 18px; }
+.kind-card b { display: block; font-weight: 700; }
+.kind-card small { display: block; color: var(--ink-3); font-size: 12px; line-height: 17px; margin-top: 2px; }
+.consent-box { background: var(--accent-soft); border-radius: 12px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+.consent-box input { margin-top: 1px; }
+.consent-box label { font-weight: 600; cursor: pointer; }
+.consent-box p { margin: 4px 0 0; color: var(--ink-2); font-size: 13px; line-height: 19px; }
+
+/* Lists */
+.howto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.howto li { display: flex; gap: 12px; align-items: flex-start; color: var(--ink-2); line-height: 22px; }
+.howto .n, .howto .ck { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+.howto .ck svg.i { width: 13px; height: 13px; }
+.checklist li { align-items: center; }
+.checklist li.done .n { background: var(--ok); color: #fff; }
+.checklist li.done .t { text-decoration: line-through; color: var(--ink-3); }
+
+/* Keys and code */
+.keyline { display: flex; gap: 8px; align-items: center; }
+.keybox { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 13px; background: var(--sunken); border: 1px solid var(--line); padding: 0 14px; border-radius: 10px; }
+pre.code { margin: 0; background: #0c111d; color: #e4e7ec; padding: 18px 20px; padding-right: 84px; border-radius: 12px; font-family: var(--mono); font-size: 13px; line-height: 21px; overflow-x: auto; white-space: pre; }
+.code-wrap { position: relative; }
+.code-wrap .btn { position: absolute; top: 10px; right: 10px; background: #1f242f; border-color: #333741; color: #e4e7ec; box-shadow: none; }
+.code-wrap .btn:hover { background: #333741; }
+.endpoint { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.endpoint:first-child { padding-top: 0; }
+.endpoint:last-child { border-bottom: 0; padding-bottom: 0; }
+.method { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--ok); }
+.method.get { color: var(--get); }
+
+/* Editors */
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.stage { position: sticky; top: 24px; }
+.stage-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.stage-canvas { padding: 40px 24px; min-height: 540px; display: flex; align-items: flex-start; justify-content: center; border-radius: 0 0 14px 14px; transition: background-color 200ms var(--ease); }
+.stage-canvas.light { background: #eef0f5; background-image: radial-gradient(rgba(16,24,40,0.07) 1px, transparent 1px); background-size: 16px 16px; }
+.stage-canvas.dark { background: #0b0d12; background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 16px 16px; }
+.stage-canvas > div { width: 100%; }
+.mail-frame-wrap { background: #eef0f5; border-radius: 0 0 14px 14px; padding: 24px; display: flex; justify-content: center; }
+.mail-frame { width: 100%; max-width: 640px; height: 640px; border: 0; border-radius: 10px; background: #f3f4f6; transition: max-width 200ms var(--ease); }
+.mail-frame.mobile { max-width: 390px; }
+.inbox-head { padding: 16px 20px 14px; border-bottom: 1px solid var(--line); }
+.inbox-subj { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 18px; line-height: 26px; font-weight: 600; margin-bottom: 14px; }
+.inbox-chip { font-size: 12px; line-height: 18px; font-weight: 500; padding: 0 8px; border-radius: 4px; background: var(--raised); color: var(--ink-2); }
+.inbox-from { display: flex; align-items: center; gap: 12px; }
+.inbox-from img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+.inbox-from .who-col { min-width: 0; flex: 1; }
+.inbox-from .who-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.inbox-from .who-line span { color: var(--ink-3); font-size: 13px; }
+.inbox-from .to, .inbox-from .when { color: var(--ink-3); font-size: 12px; }
+.inbox-from .when { white-space: nowrap; align-self: flex-start; }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.swatches button { width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(16,24,40,0.15); transition: transform 120ms var(--ease); }
+.swatches button:hover { transform: scale(1.08); }
+.swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
+.color-in { display: flex; gap: 8px; align-items: center; }
+.color-in input[type="color"] { width: 44px; height: 44px; padding: 3px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); cursor: pointer; flex: none; }
+.color-in .input { width: 120px; }
+.bubble { background: var(--raised); border-radius: 16px 16px 16px 4px; padding: 12px 16px; max-width: 340px; white-space: pre-wrap; word-break: break-word; line-height: 21px; }
+.bubble.me { margin-left: auto; border-radius: 16px 16px 4px 16px; background: #dcf8c6; color: #111b21; }
+
+/* Getting started with photo */
+.welcome { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); overflow: hidden; }
+.welcome .photo { position: relative; min-height: 260px; }
+.welcome .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0 14px 14px 0; }
+
+.notice { border-radius: 12px; padding: 14px 16px; background: var(--warn-soft); color: var(--ink); display: flex; gap: 12px; align-items: flex-start; }
+.notice .ichip { width: 32px; height: 32px; border-radius: 9px; }
+.notice .ichip svg.i { width: 16px; height: 16px; }
+.notice.info { background: var(--accent-soft); }
+.notice strong { font-weight: 700; }
+.outbox { margin-top: 10px; font-family: var(--mono); font-size: 12px; line-height: 20px; color: var(--ink-2); overflow-wrap: anywhere; }
+.kv { display: grid; grid-template-columns: 170px 1fr; gap: 12px 16px; margin: 0; }
+.kv dt { color: var(--ink-3); font-weight: 500; }
+.kv dd { margin: 0; word-break: break-word; }
+.empty { padding: 48px 20px; text-align: center; color: var(--ink-3); }
+.secret-key { font-family: var(--mono); font-size: 14px; padding: 16px; background: var(--sunken); border: 1px solid var(--line); border-radius: 12px; word-break: break-all; }
+.app-card { text-align: left; cursor: pointer; padding: 24px; display: flex; flex-direction: column; gap: 16px; font: inherit; color: inherit; transition: border-color 120ms var(--ease); }
+.app-card:hover { border-color: var(--line-2); }
+
+/* Modal */
+.scrim { position: fixed; inset: 0; background: rgba(12,17,29,0.55); display: grid; place-items: center; padding: 16px; z-index: 40; animation: fade 160ms var(--ease); overflow-y: auto; }
+.modal { width: 100%; max-width: 480px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow-pop); border: 1px solid var(--line); animation: rise 220ms var(--ease); }
+.modal.wide { max-width: 640px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 24px 28px 0; }
+.modal-head h2 { margin: 0; font-size: 22px; line-height: 30px; font-weight: 700; }
+.modal .body { padding: 20px 28px 8px; }
+.modal .foot { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 28px 24px; }
+.x { width: 36px; height: 36px; border-radius: 10px; border: 0; background: none; color: var(--ink-3); cursor: pointer; display: grid; place-items: center; }
+.x:hover { background: var(--raised); color: var(--ink); }
+.divider { height: 1px; background: var(--line); margin: 20px 0; border: 0; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); padding: 12px 18px; border-radius: 12px; font-weight: 600; z-index: 60; box-shadow: var(--shadow-pop); animation: rise 200ms var(--ease); display: flex; align-items: center; gap: 10px; }
+.err { color: var(--bad); min-height: 20px; margin: 12px 0 0; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (max-width: 1180px) { .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .split, .editor, .welcome { grid-template-columns: minmax(0, 1fr); } .stage { position: static; } .welcome .photo { min-height: 200px; } .welcome .photo img { border-radius: 0 0 14px 14px; } }
+@media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login-photo { display: none; } }
+@media (max-width: 767px) {
+  .shell { grid-template-columns: 1fr; background: var(--bg); }
+  .side { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; align-items: center; padding: 8px 12px; overflow-x: auto; gap: 4px; }
+  .side .brand-row { padding: 0 8px 0 4px; }
+  .side .brand-row span:last-child { display: none; }
+  .nav-label, .side-foot { display: none; }
+  .nav { display: flex; gap: 2px; }
+  .nav button { white-space: nowrap; height: 40px; width: auto; margin: 0; }
+  .nav button svg { display: none; }
+  .main { padding: 24px 16px 64px; }
+  .g2, .g3, .ch-cards, .kind-cards, .pf-grid { grid-template-columns: 1fr; }
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi { padding: 16px; }
+  .kpi .value { font-size: 24px; line-height: 32px; }
+  .hero { padding: 20px; gap: 16px; flex-wrap: wrap; }
+  .hero-icon { width: 56px; height: 56px; border-radius: 16px; }
+  .hero .status { margin-left: 0; }
+  .hero h1 { font-size: 22px; line-height: 30px; }
+  .kv { grid-template-columns: 1fr; gap: 4px; }
+  .kv dd { margin-bottom: 10px; }
+  .panel-body { padding: 20px; }
+  .panel-head, .panel-foot { padding-left: 20px; padding-right: 20px; }
+  .panel-foot { flex-wrap: wrap; }
+  .toggle-row { align-items: flex-start; }
+  .stage-canvas { padding: 24px 12px; min-height: 0; }
+  .mail-frame-wrap { padding: 12px; }
+  .mail-frame { height: 640px; }
+  .filters .input { width: 100% !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <aside class="login-photo">
+    <img src="/assets/img/login.jpg" alt="" width="960" height="900">
+    <span class="brand-row" data-brand-row></span>
+    <div class="otp-float" aria-hidden="true">
+      <div class="top"><span class="chip" id="float-chip"></span><span>Your verification code</span></div>
+      <div class="cells"><span>4</span><span>8</span><span>2</span><span>9</span><span>1</span><span>6</span></div>
+      <span class="ok" id="float-ok"></span>
+    </div>
+    <div class="caption">
+      <h2>Verify every user without paying for every message</h2>
+      <p>One-time codes by email, WhatsApp and SMS for your apps and websites, on your own server.</p>
+    </div>
+  </aside>
+  <div class="login-main">
+    <form id="login-form" novalidate>
+      <h1>Welcome back</h1>
+      <p class="soft" style="margin:0 0 32px">Sign in with the admin email and password for this server</p>
+      <div class="field" style="margin-bottom:20px"><label for="l-email">Email</label><input class="input" id="l-email" type="email" autocomplete="username" placeholder="you@company.com" required></div>
+      <div class="field" style="margin-bottom:20px"><label for="l-pass">Password</label><input class="input" id="l-pass" type="password" autocomplete="current-password" required></div>
+      <div class="field hidden" id="l-code-wrap" style="margin-bottom:20px"><label for="l-code">Authenticator code</label><input class="input mono" id="l-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      <p class="err" id="login-err" role="alert"></p>
+      <p class="muted" style="margin:40px 0 0;font-size:13px">berthpass by <a href="https://oldport.ae" target="_blank" rel="noopener" style="color:var(--ink-2);font-weight:600;text-decoration:none">Old Port</a></p>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="shell hidden">
+  <aside class="side">
+    <span class="brand-row" data-brand-row></span>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="side-foot">
+      <div class="seg icon" role="group" aria-label="Theme" id="theme-seg" style="align-self:flex-start;margin-left:8px"></div>
+      <div class="who"><span class="avatar" id="avatar"></span><span class="email" id="me"></span></div>
+      <button class="btn btn-sm" id="logout" style="margin:0 8px">Sign out</button>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/widget.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmt = new Intl.NumberFormat();
+  var pct = function (x) { return (x * 100).toFixed(x > 0 && x < 0.1 ? 1 : 0) + '%'; };
+  var when = function (ms) { return ms ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : ''; };
+  var ago = function (ms) {
+    var s = Math.round((Date.now() - ms) / 1000);
+    if (s < 0) return 'in ' + Math.ceil(-s / 60) + ' min';
+    if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + ' h ago'; return when(ms);
+  };
+  var tz = -new Date().getTimezoneOffset();
+
+  // ---- Icons (lucide, 1.75 stroke) ----
+  var P = {
+    chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    apps: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
+    code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+    msg: '<path d="M22 17a2 2 0 0 1-2 2H6.83a2 2 0 0 0-1.41.59l-2.2 2.2A.71.71 0 0 1 2 21.29V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+    palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    bolt: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    grid: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h.01M12 7h.01M17 7h.01M7 12h.01M12 12h.01M17 12h.01M7 17h.01M12 17h.01M17 17h.01"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    email: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    mailcheck: '<path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="m16 19 2 2 4-4"/>',
+    whatsapp: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    sms: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/>',
+    key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    hook: '<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    left: '<path d="m15 18-6-6 6-6"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+    save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+    monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+    phone: '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+    unlock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+    brush: '<path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/>',
+    note: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/>',
+    plug: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+    server: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/>',
+    webapp: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>'
+  };
+  function I(n, extra) { return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + (P[n] || '') + '</svg>'; }
+  var CH = { email: 'Email', whatsapp: 'WhatsApp', sms: 'SMS' };
+  var KINDS = { website: ['globe', 'Website', 'Sign-up forms, landing pages, WordPress'], webapp: ['webapp', 'Web app', 'SaaS, portal or dashboard'], mobile: ['phone', 'Mobile app', 'iOS or Android, through your backend'], server: ['server', 'Backend service', 'Any server-to-server flow'] };
+  function kindOf(a) { return KINDS[a.kind] || KINDS.website; }
+  function host(u) { try { return new URL(u).host; } catch (e) { return ''; } }
+  var CH_COST = { email: 'Free with your SMTP mailbox', whatsapp: 'Free when users message you', sms: 'Your Android phone or provider' };
+  function chDot(c, cls) { return '<span class="' + (cls || 'ch-dot') + ' ch-' + c + '">' + I(c) + '</span>'; }
+  var STATUS = { verified: ['Verified', 'pill-ok'], pending: ['Pending', ''], expired: ['Expired', 'pill-warn'], blocked: ['Blocked', 'pill-bad'], failed: ['Send failed', 'pill-bad'], canceled: ['Canceled', ''] };
+  var state = { view: 'overview', site: '', apps: [], me: null, brand: null, page: { verifications: 1, users: 1, audit: 1 }, app: null, appTab: 'general', previewState: 'start', previewBg: 'light', mailWidth: 'desktop' };
+  var main = $('#main');
+
+  // ---- Branding ----
+  function readable(hex) { var h = hex.replace('#', ''); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (r * 299 + g * 587 + b * 114) / 1000 > 160 ? '#101828' : '#ffffff'; }
+  function setAccent(hex) { document.documentElement.style.setProperty('--accent', hex); document.documentElement.style.setProperty('--on-accent', readable(hex)); }
+  function applyBrand(b) {
+    state.brand = b;
+    setAccent(b.accent);
+    document.title = b.name;
+    var mark = b.logo ? '<img src="' + esc(b.logo) + '" alt="">' : '<span class="brand-mark">' + I('shield') + '</span>';
+    $$('[data-brand-row]').forEach(function (el) { el.innerHTML = mark + '<span>' + esc(b.name) + '</span>'; });
+    $('#float-chip').innerHTML = I('shield');
+    $('#float-ok').innerHTML = I('check') + 'Verified';
+  }
+
+  // ---- Theme ----
+  var THEMES = [['system', 'monitor', 'Match system'], ['light', 'sun', 'Light'], ['dark', 'moon', 'Dark']];
+  $('#theme-seg').innerHTML = THEMES.map(function (t) { return '<button data-theme-set="' + t[0] + '" title="' + t[2] + '" aria-label="' + t[2] + '">' + I(t[1], ' style="width:15px;height:15px"') + '</button>'; }).join('');
+  function setTheme(t) {
+    try { localStorage.setItem('bp_theme', t); } catch (e) {}
+    if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+    $$('#theme-seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)); });
+  }
+  $$('#theme-seg button').forEach(function (b) { b.addEventListener('click', function () { setTheme(b.dataset.themeSet); }); });
+  (function () { var t = 'system'; try { t = localStorage.getItem('bp_theme') || 'system'; } catch (e) {} setTheme(t); })();
+
+  // ---- Helpers ----
+  function toast(msg, kind) {
+    var t = $('#toast'); t.innerHTML = (kind === 'err' ? '' : I('check', ' style="width:16px;height:16px"')) + esc(msg); t.classList.remove('hidden');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.add('hidden'); }, 2800);
+  }
+  function api(method, path, body) {
+    var init = { method: method, headers: { 'X-Berthpass': '1' }, credentials: 'same-origin' };
+    if (body) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
+    return fetch(path, init).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 && path !== '/api/admin/login') { showLogin(); throw new Error(j.error || 'Sign in required.'); }
+        if (!r.ok) { var e = new Error(j.error || 'Request failed'); e.data = j; throw e; }
+        return j;
+      });
+    });
+  }
+  function fail(e) { toast(e.message, 'err'); }
+  function copy(text, label) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast((label || 'Copied') + ' to clipboard'); }); }
+  function statusPill(s) { var x = STATUS[s] || [s, '']; return '<span class="pill ' + x[1] + '">' + x[0] + '</span>'; }
+  function codeBlock(text, id) { return '<div class="code-wrap"><pre class="code" tabindex="0" id="' + id + '">' + esc(text) + '</pre><button class="btn btn-sm" data-copy-from="' + id + '">' + I('copy') + 'Copy</button></div>'; }
+  function wireCopy(scope) {
+    $$('[data-copy-from]', scope).forEach(function (b) { b.addEventListener('click', function () { copy($('#' + b.dataset.copyFrom).textContent); }); });
+    $$('[data-copy]', scope).forEach(function (b) { b.addEventListener('click', function () { copy(b.dataset.copy); }); });
+  }
+  function panel(o) {
+    return '<div class="panel"' + (o.id ? ' id="' + o.id + '"' : '') + '><div class="panel-head"><span class="ichip ' + (o.tone || '') + '">' + I(o.icon) + '</span><div><h2>' + esc(o.title) + '</h2>' + (o.desc ? '<p>' + o.desc + '</p>' : '') + '</div>' + (o.end ? '<div class="end">' + o.end + '</div>' : '') + '</div>' +
+      (o.raw ? o.body : '<div class="panel-body">' + o.body + '</div>') + (o.foot ? '<div class="panel-foot">' + o.foot + '</div>' : '') + '</div>';
+  }
+  function field(o) {
+    var attrs = o.attrs || '';
+    var control;
+    if (o.type === 'select') control = '<select class="input" id="' + o.id + '"' + attrs + '>' + o.options.map(function (op) { return '<option value="' + op[0] + '"' + (String(op[0]) === String(o.value) ? ' selected' : '') + '>' + esc(op[1]) + '</option>'; }).join('') + '</select>';
+    else if (o.type === 'textarea') control = '<textarea class="input' + (o.mono ? ' mono' : '') + '" id="' + o.id + '" rows="' + (o.rows || 3) + '"' + (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : '') + attrs + '>' + esc(o.value) + '</textarea>';
+    else {
+      control = '<input class="input' + (o.mono ? ' mono' : '') + '" id="' + o.id + '" type="' + (o.type || 'text') + '" value="' + esc(o.value) + '"' + (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : '') + attrs + '>';
+      if (o.suffix) control = '<div class="input-suffix">' + control + '<span>' + o.suffix + '</span></div>';
+    }
+    return '<div class="field' + (o.full ? ' span-2' : '') + '"><label for="' + o.id + '">' + esc(o.label) + (o.tip ? ' <span class="tip" tabindex="0" data-tip="' + esc(o.tip) + '">' + I('info') + '</span>' : '') + '</label>' + control + (o.help ? '<p class="help">' + o.help + '</p>' : '') + '</div>';
+  }
+  function sw(id, on, label) { return '<label class="switch"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + (label ? ' aria-label="' + esc(label) + '"' : '') + '><span></span></label>'; }
+  function seg(name, value, opts) {
+    return '<div class="seg" role="group" data-seg="' + name + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (o[0] === value) + '"' + (o[2] ? ' aria-label="' + esc(o[2]) + '"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>';
+  }
+  function wireSeg(scope, onChange) {
+    $$('[data-seg]', scope).forEach(function (g) {
+      $$('button', g).forEach(function (b) {
+        b.addEventListener('click', function () {
+          $$('button', g).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          onChange(g.dataset.seg, b.dataset.v);
+        });
+      });
+    });
+  }
+  function channelCards(selected) {
+    return '<div class="ch-cards">' + ['sms', 'whatsapp', 'email'].map(function (c) {
+      var on = selected.indexOf(c) !== -1;
+      return '<label class="ch-card' + (on ? ' on' : '') + '" data-ch="' + c + '"><input class="real" type="checkbox"' + (on ? ' checked' : '') + ' aria-label="' + CH[c] + '"><span class="nm">' + chDot(c) + CH[c] + '</span><span class="switch sm" aria-hidden="true"><input type="checkbox" tabindex="-1"' + (on ? ' checked' : '') + '><span></span></span><span class="cost">' + CH_COST[c] + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function wireChannelCards(scope, onChange) {
+    $$('.ch-card', scope).forEach(function (card) {
+      var real = $('input.real', card), fake = $('.switch input', card);
+      real.addEventListener('change', function () {
+        var list = $$('.ch-card input.real', scope).filter(function (x) { return x.checked; }).map(function (x) { return x.closest('.ch-card').dataset.ch; });
+        if (onChange && onChange(card.dataset.ch, real.checked, list) === false) { real.checked = !real.checked; return; }
+        fake.checked = real.checked; card.classList.toggle('on', real.checked);
+      });
+    });
+  }
+
+  // ---- Modal ----
+  function modal(opts) {
+    return new Promise(function (resolve) {
+      var root = $('#modal-root');
+      var actions = opts.actions || [{ label: 'Close', value: null }];
+      root.innerHTML = '<div class="scrim"><div class="modal ' + (opts.wide ? 'wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="modal-head"><h2 id="m-title">' + esc(opts.title) + '</h2><button class="x" data-close aria-label="Close">' + I('x') + '</button></div><div class="body">' + (opts.body || '') + '<p class="err" id="m-err" role="alert"></p></div>' +
+        '<div class="foot">' + actions.map(function (a, i) { return '<button class="btn ' + (a.kind || '') + '" data-i="' + i + '">' + esc(a.label) + '</button>'; }).join('') + '</div></div></div>';
+      var scrim = $('.scrim', root);
+      var close = function (v) { root.innerHTML = ''; document.removeEventListener('keydown', onKey); resolve(v); };
+      var onKey = function (e) { if (e.key === 'Escape') close(null); };
+      document.addEventListener('keydown', onKey);
+      scrim.addEventListener('mousedown', function (e) { if (e.target === scrim) close(null); });
+      $('[data-close]', root).addEventListener('click', function () { close(null); });
+      wireCopy(root);
+      if (opts.wire) opts.wire(root);
+      $$('.foot .btn', root).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var a = actions[+b.dataset.i];
+          if (!a.run) return close(a.value);
+          b.disabled = true; $('#m-err', root).textContent = '';
+          Promise.resolve(a.run(root)).then(function (v) { if (v !== undefined) close(v); else b.disabled = false; }).catch(function (e) { b.disabled = false; $('#m-err', root).textContent = e.message; });
+        });
+      });
+      var first = $('.body input:not([type=checkbox]), .body textarea', root) || $('.foot .btn:last-child', root);
+      if (first) first.focus();
+    });
+  }
+  function withPassword(title, text, action, label, danger) {
+    return modal({
+      title: title,
+      body: '<p class="soft" style="margin:0 0 20px;line-height:22px">' + text + '</p>' + field({ id: 'm-pass', label: 'Your password', type: 'password', attrs: ' autocomplete="current-password"' }),
+      actions: [{ label: 'Cancel', value: null, kind: 'btn-ghost' }, { label: label, kind: danger ? 'btn-danger-solid' : 'btn-primary', run: function (root) { return action($('#m-pass', root).value); } }],
+      wire: function (root) { $('#m-pass', root).addEventListener('keydown', function (e) { if (e.key === 'Enter') $('.foot .btn:last-child', root).click(); }); }
+    });
+  }
+  function showSecretOnce(title, secret, note) {
+    return modal({
+      title: title,
+      body: '<div class="notice" style="margin-bottom:16px"><span class="ichip warn">' + I('key') + '</span><div><strong>Copy it now</strong><div class="soft" style="margin-top:2px;line-height:20px">' + (note || 'Store it in your server environment. berthpass keeps only a hash, so it cannot be shown again.') + '</div></div></div><div class="secret-key">' + esc(secret) + '</div>',
+      actions: [{ label: 'Copy', run: function () { copy(secret, 'Secret'); return undefined; } }, { label: 'I have stored it', kind: 'btn-primary', value: true }]
+    });
+  }
+
+  // ---- Auth ----
+  function showLogin() { $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); setTimeout(function () { $('#l-email').focus(); }, 0); }
+  function showApp() { $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); }
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('#login-err').textContent = '';
+    var body = { email: $('#l-email').value, password: $('#l-pass').value };
+    if (!$('#l-code-wrap').classList.contains('hidden')) body.code = $('#l-code').value;
+    api('POST', '/api/admin/login', body).then(function () { $('#l-pass').value = ''; $('#l-code').value = ''; boot(); }).catch(function (err) {
+      if (err.data && err.data.reason === 'totp_required') { $('#l-code-wrap').classList.remove('hidden'); $('#l-code').focus(); }
+      $('#login-err').textContent = err.message;
+    });
+  });
+  $('#logout').addEventListener('click', function () { api('POST', '/api/admin/logout').then(showLogin); });
+
+  function boot() {
+    return api('GET', '/api/admin/me').then(function (me) {
+      state.me = me;
+      $('#me').textContent = me.email;
+      $('#avatar').textContent = me.email.slice(0, 1).toUpperCase();
+      showApp();
+      return loadApps();
+    }).then(function () { route(location.hash.slice(1) || 'overview'); }).catch(function () {});
+  }
+  function loadApps() { return api('GET', '/api/admin/apps').then(function (r) { state.apps = r.apps; }); }
+
+  // ---- Navigation ----
+  var NAV = [['overview', 'chart', 'Overview'], ['verifications', 'shield', 'Verifications'], ['users', 'users', 'Users'], '|Build', ['apps', 'apps', 'Apps'], ['integrations', 'plug', 'Integrations'], ['api', 'code', 'API docs'], '|Settings', ['channels', 'msg', 'Channels'], ['branding', 'palette', 'Branding'], ['security', 'lock', 'Security']];
+  $('#nav').innerHTML = NAV.map(function (n) { return typeof n === 'string' ? '<div class="nav-label">' + n.slice(1) + '</div>' : '<button data-view="' + n[0] + '">' + I(n[1]) + n[2] + '</button>'; }).join('');
+  var VIEWS = {};
+  function route(hash) {
+    var parts = hash.split('/');
+    var view = VIEWS[parts[0]] ? parts[0] : 'overview';
+    if (state.view === 'branding' && view !== 'branding' && state.brand) setAccent(state.brand.accent);
+    state.view = view;
+    if (view === 'apps' && parts[1]) { state.app = parts[1]; state.appTab = parts[2] || 'general'; } else if (view === 'apps') state.app = null;
+    $$('#nav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'); });
+    if (location.hash.slice(1) !== hash) history.replaceState(null, '', '#' + hash);
+    VIEWS[view]();
+    window.scrollTo(0, 0);
+  }
+  var go = route;
+  $$('#nav button').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.view); }); });
+  window.addEventListener('hashchange', function () { if (state.me) route(location.hash.slice(1) || 'overview'); });
+
+  function appFilter(id) {
+    return '<select class="input" id="' + id + '" aria-label="App"><option value="">All apps</option>' + state.apps.map(function (a) { return '<option value="' + a.id + '"' + (a.id === state.site ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select>';
+  }
+  function wireAppFilter(id, reload) { $('#' + id).addEventListener('change', function (e) { state.site = e.target.value; reload(); }); }
+  function head(title, sub, actions) { return '<div class="page-head"><div><h1>' + esc(title) + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (actions ? '<div class="filters">' + actions + '</div>' : '') + '</div>'; }
+
+  // ================= Overview =================
+  VIEWS.overview = function () {
+    main.innerHTML = '<section>' + head('Overview', 'Codes requested and verified across your apps', appFilter('ov-app') +
+      '<select class="input" id="ov-days" aria-label="Range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select>') +
+      '<div id="welcome"></div><div class="g4" id="kpis"></div>' +
+      '<div class="split" style="margin-top:20px">' + panel({ icon: 'activity', title: 'Verifications', desc: 'Requested and verified per day', end: '<span class="legend"><span><i style="background:var(--line-2)"></i>Requested</span><span><i style="background:var(--accent)"></i>Verified</span></span>', body: '<div id="chart"></div>' }) +
+      panel({ icon: 'msg', title: 'By channel', desc: 'Verified out of requested', body: '<ul class="bars" id="by-ch"></ul>' }) + '</div>' +
+      '<div style="margin-top:20px">' + panel({ icon: 'shield', title: 'Latest verifications', end: '<button class="btn btn-sm" id="ov-all">View all</button>', raw: true, body: '<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table id="ov-recent"></table></div>' }) + '</div></section>';
+    wireAppFilter('ov-app', VIEWS.overview);
+    $('#ov-days').addEventListener('change', loadOverview);
+    $('#ov-all').addEventListener('click', function () { go('verifications'); });
+    loadOverview();
+  };
+  function loadOverview() {
+    var q = '?days=' + $('#ov-days').value + '&tz=' + tz + (state.site ? '&site=' + state.site : '');
+    Promise.all([api('GET', '/api/admin/stats' + q), api('GET', '/api/admin/channels')]).then(function (res) {
+      var s = res[0], ch = res[1], t = s.totals;
+      var anyChannel = ['email', 'whatsapp', 'sms'].some(function (k) { return ch.status[k].configured; });
+      var anyHook = state.apps.some(function (a) { return a.webhook_url; });
+      var steps = [['Create an app and copy its secret key', state.apps.length > 0, 'apps'], ['Set up a channel in your server environment', anyChannel, 'channels'], ['Send your first code from the API', t.requests > 0, 'api'], ['Add a webhook so your app hears about verifications', anyHook, 'apps']];
+      var done = steps.filter(function (x) { return x[1]; }).length;
+      $('#welcome').innerHTML = done < steps.length ? '<div class="panel welcome" style="margin-bottom:20px"><div class="panel-body" style="padding:28px 32px"><span class="pill pill-accent plain" style="margin-bottom:12px">' + done + ' of ' + steps.length + ' done</span><h2 style="margin:0 0 6px;font-size:20px;line-height:28px;font-weight:700">Finish setting up berthpass</h2><p class="soft" style="margin:0 0 20px">A few steps and your apps can verify users by email, WhatsApp and SMS.</p>' +
+        '<ul class="howto checklist">' + steps.map(function (x, i) { return '<li class="' + (x[1] ? 'done' : '') + '"><span class="n">' + (x[1] ? I('check', ' style="width:12px;height:12px"') : i + 1) + '</span><span class="t">' + x[0] + '</span>' + (x[1] ? '' : '<button class="btn btn-sm btn-ghost" style="margin-left:auto" data-go="' + x[2] + '">Open</button>') + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="photo"><img src="/assets/img/workspace.jpg" alt="" width="1400" height="700"></div></div>' : '';
+      $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+      $('#kpis').innerHTML = [
+        ['shield', 'ok', 'Verified', fmt.format(t.verified), pct(t.rate) + ' of ' + fmt.format(t.requests) + ' requests'],
+        ['send', '', 'Requests', fmt.format(t.requests), fmt.format(t.api) + ' from the API, ' + fmt.format(t.requests - t.api) + ' from the widget'],
+        ['x', 'bad', 'Failed or dropped', fmt.format(t.failed + t.dropped), t.failed + ' send failures, ' + t.dropped + ' expired or blocked'],
+        ['users', 'warn', 'Verified users', fmt.format(t.newUsers), fmt.format(t.allUsers) + ' in total']
+      ].map(function (k) { return '<div class="panel kpi"><div class="top"><span class="ichip ' + k[1] + '">' + I(k[0]) + '</span>' + k[2] + '</div><div class="value">' + k[3] + '</div><div class="sub">' + esc(k[4]) + '</div></div>'; }).join('');
+      drawChart(s.series);
+      var maxC = Math.max(1, Math.max.apply(null, s.byChannel.map(function (c) { return c.requests; }).concat([0])));
+      $('#by-ch').innerHTML = s.byChannel.length ? s.byChannel.map(function (c) {
+        return '<li><span class="name">' + chDot(c.channel) + CH[c.channel] + '</span><span class="muted strong">' + c.verified + ' / ' + c.requests + '</span><span class="track"><span class="fill" style="display:block;width:' + (c.verified / maxC * 100) + '%"></span></span></li>';
+      }).join('') : '<li class="muted">No verifications yet</li>';
+    }).catch(fail);
+    var p = new URLSearchParams(); if (state.site) p.set('site', state.site);
+    api('GET', '/api/admin/verifications?' + p).then(function (r) { $('#ov-recent').innerHTML = verificationRows(r.rows.slice(0, 6)); }).catch(function () {});
+  }
+  function drawChart(series) {
+    var W = 720, H = 300, pl = 36, pb = 28, pt = 8;
+    var top = Math.max.apply(null, series.map(function (d) { return d.requests; }));
+    var max = Math.max(4, Math.ceil(top / 4) * 4);
+    var step = (W - pl) / series.length, bw = Math.max(3, Math.min(22, step * 0.56));
+    var y = function (v) { return pt + (H - pt - pb) * (1 - v / max); };
+    var g = '';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var v = Math.round(max * f), yy = y(v);
+      g += '<line x1="' + pl + '" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)" stroke-dasharray="' + (f ? '3 4' : '0') + '"/>' +
+        '<text x="' + (pl - 10) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="var(--ink-3)" font-family="var(--sans)">' + v + '</text>';
+    });
+    var every = Math.ceil(series.length / 6);
+    series.forEach(function (d, i) {
+      var x = pl + i * step + (step - bw) / 2;
+      g += '<rect x="' + x + '" y="' + y(d.requests) + '" width="' + bw + '" height="' + (H - pb - y(d.requests)) + '" rx="4" fill="var(--line-2)"><title>' + d.day + ': ' + d.requests + ' requested, ' + d.verified + ' verified</title></rect>';
+      g += '<rect x="' + x + '" y="' + y(d.verified) + '" width="' + bw + '" height="' + (H - pb - y(d.verified)) + '" rx="4" fill="var(--accent)" pointer-events="none"/>';
+      if (i % every === 0) g += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="var(--ink-3)" font-family="var(--sans)">' + new Date(d.day + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</text>';
+    });
+    $('#chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Daily requests and verified counts">' + g + '</svg>';
+  }
+
+  // ================= Verifications =================
+  function verificationRows(rows) {
+    return '<thead><tr><th>Recipient</th><th>Status</th><th>Channel</th><th>Source</th><th>Ref</th><th>App</th><th>Created</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(function (r) {
+        return '<tr><td><span class="strong">' + esc(r.to || 'Waiting for sender') + '</span><span class="sub-id">' + esc(r.id) + '</span></td><td>' + statusPill(r.status) + '</td>' +
+          '<td><span class="cell-ch">' + chDot(r.channel) + CH[r.channel] + (r.mode === 'inbound' ? ' <span class="muted">inbound</span>' : '') + '</span></td><td>' + (r.source === 'api' ? 'API' : 'Widget') + '</td><td class="mono">' + esc(r.ref || '') + '</td><td>' + esc(r.app_name) + '</td><td class="muted" title="' + esc(when(r.created_at)) + '" style="white-space:nowrap">' + ago(r.created_at) + '</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="empty">No verifications yet. Send one from the API docs page or the demo.</td></tr>') + '</tbody>';
+  }
+  VIEWS.verifications = function () {
+    main.innerHTML = '<section>' + head('Verifications', 'Every code request, its status and where it came from',
+      '<input class="input" id="vf-q" type="search" placeholder="Search recipient, ref or id" style="width:240px">' + appFilter('vf-app') +
+      '<select class="input" id="vf-status" aria-label="Status"><option value="">Any status</option><option value="verified">Verified</option><option value="pending">Pending</option><option value="expired">Expired</option><option value="blocked">Blocked</option><option value="failed">Send failed</option><option value="canceled">Canceled</option></select>' +
+      '<select class="input" id="vf-ch" aria-label="Channel"><option value="">All channels</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select>' +
+      '<select class="input" id="vf-src" aria-label="Source"><option value="">API and widget</option><option value="api">API</option><option value="widget">Widget</option></select>') +
+      '<div id="locks"></div>' +
+      '<div class="panel"><div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table id="vf-table"></table></div><div class="pager"><span id="vf-count"></span><span class="row"><button class="btn btn-sm" id="vf-prev">Previous</button><button class="btn btn-sm" id="vf-next">Next</button></span></div></div></section>';
+    var reload = function () { state.page.verifications = 1; loadVerifications(); loadLocks(); };
+    wireAppFilter('vf-app', reload);
+    ['#vf-status', '#vf-ch', '#vf-src'].forEach(function (s) { $(s).addEventListener('change', reload); });
+    var deb; $('#vf-q').addEventListener('input', function () { clearTimeout(deb); deb = setTimeout(reload, 250); });
+    $('#vf-prev').addEventListener('click', function () { if (state.page.verifications > 1) { state.page.verifications--; loadVerifications(); } });
+    $('#vf-next').addEventListener('click', function () { state.page.verifications++; loadVerifications(); });
+    loadVerifications();
+    loadLocks();
+  };
+  function loadLocks() {
+    api('GET', '/api/admin/lockouts' + (state.site ? '?site=' + state.site : '')).then(function (r) {
+      if (!r.rows.length) { $('#locks').innerHTML = ''; return; }
+      $('#locks').innerHTML = '<div style="margin-bottom:20px">' + panel({ icon: 'lock', tone: 'bad', title: 'Locked recipients', desc: 'Too many wrong codes. They can try again when the lock ends, or you can lift it now.', raw: true,
+        body: '<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table><thead><tr><th>Recipient</th><th>App</th><th>Locked until</th><th></th></tr></thead><tbody>' + r.rows.map(function (l, i) {
+          return '<tr><td class="strong">' + esc(l.to) + '</td><td>' + esc(l.app_name) + '</td><td class="muted">' + when(l.until) + ' (' + ago(l.until) + ')</td><td class="num"><button class="btn btn-sm" data-unlock="' + i + '">' + I('unlock') + 'Unlock</button></td></tr>';
+        }).join('') + '</tbody></table></div>' }) + '</div>';
+      $$('[data-unlock]').forEach(function (b) {
+        b.addEventListener('click', function () { var l = r.rows[+b.dataset.unlock]; api('POST', '/api/admin/lockouts/clear', { site: l.site_id, destination: l.destination }).then(function () { toast('Unlocked ' + l.to); loadLocks(); }).catch(fail); });
+      });
+    }).catch(function () {});
+  }
+  function loadVerifications() {
+    var p = new URLSearchParams();
+    if (state.site) p.set('site', state.site);
+    [['status', '#vf-status'], ['channel', '#vf-ch'], ['source', '#vf-src'], ['q', '#vf-q']].forEach(function (x) { var v = $(x[1]).value.trim(); if (v) p.set(x[0], v); });
+    p.set('page', state.page.verifications);
+    api('GET', '/api/admin/verifications?' + p).then(function (r) {
+      state.page.verifications = r.page;
+      $('#vf-table').innerHTML = verificationRows(r.rows);
+      $('#vf-count').textContent = fmt.format(r.total) + ' total, page ' + r.page + ' of ' + r.pages;
+      $('#vf-prev').disabled = r.page <= 1; $('#vf-next').disabled = r.page >= r.pages;
+    }).catch(fail);
+  }
+
+  // ================= Users =================
+  VIEWS.users = function () {
+    main.innerHTML = '<section>' + head('Users', 'Each verified email and number, once per app',
+      '<input class="input" id="us-q" type="search" placeholder="Search contact, ref or campaign" style="width:240px">' + appFilter('us-app') +
+      '<select class="input" id="us-ch" aria-label="Channel"><option value="">All channels</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select>' +
+      '<select class="input" id="us-consent" aria-label="Consent"><option value="">Any consent</option><option value="1">Opted in only</option></select>' +
+      '<a class="btn btn-primary" id="us-export" href="#">Export CSV</a>') +
+      '<div class="panel"><div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table id="us-table"></table></div><div class="pager"><span id="us-count"></span><span class="row"><button class="btn btn-sm" id="us-prev">Previous</button><button class="btn btn-sm" id="us-next">Next</button></span></div></div></section>';
+    var reload = function () { state.page.users = 1; loadUsers(); };
+    wireAppFilter('us-app', reload);
+    ['#us-ch', '#us-consent'].forEach(function (s) { $(s).addEventListener('change', reload); });
+    var deb; $('#us-q').addEventListener('input', function () { clearTimeout(deb); deb = setTimeout(reload, 250); });
+    $('#us-prev').addEventListener('click', function () { if (state.page.users > 1) { state.page.users--; loadUsers(); } });
+    $('#us-next').addEventListener('click', function () { state.page.users++; loadUsers(); });
+    loadUsers();
+  };
+  function loadUsers() {
+    var p = new URLSearchParams();
+    if (state.site) p.set('site', state.site);
+    if ($('#us-ch').value) p.set('channel', $('#us-ch').value);
+    if ($('#us-consent').value) p.set('consent', '1');
+    if ($('#us-q').value.trim()) p.set('q', $('#us-q').value.trim());
+    $('#us-export').href = '/api/admin/users.csv?' + p;
+    p.set('page', state.page.users);
+    api('GET', '/api/admin/users?' + p).then(function (r) {
+      $('#us-count').textContent = fmt.format(r.total) + ' user' + (r.total === 1 ? '' : 's') + ', page ' + r.page + ' of ' + r.pages;
+      $('#us-prev').disabled = r.page <= 1; $('#us-next').disabled = r.page >= r.pages;
+      $('#us-table').innerHTML = '<thead><tr><th>Contact</th><th>Ref</th><th>Channel</th><th>Opt-in</th><th>Source</th><th>Last verified</th><th class="num">Times</th><th></th></tr></thead><tbody>' +
+        (r.rows.length ? r.rows.map(function (l) {
+          return '<tr><td><span class="strong">' + esc(l.display) + '</span>' + (l.name ? '<span class="sub-id sans">' + esc(l.name) + '</span>' : '') + '</td><td class="mono">' + esc(l.ref || '') + '</td><td><span class="cell-ch">' + chDot(l.channel) + CH[l.channel] + '</span></td>' +
+            '<td>' + (l.consent ? '<span class="pill pill-ok">Yes</span>' : '<span class="muted">No</span>') + '</td>' +
+            '<td>' + esc(l.utm_source || (state.site ? '' : l.app_name)) + (l.utm_campaign ? '<span class="sub-id sans">' + esc(l.utm_campaign) + '</span>' : '') + '</td>' +
+            '<td class="muted">' + when(l.last_verified_at) + '</td><td class="num">' + l.verify_count + '</td>' +
+            '<td class="num"><button class="btn btn-sm btn-ghost btn-danger" data-del="' + l.id + '" aria-label="Delete">' + I('trash') + '</button></td></tr>';
+        }).join('') : '<tr><td colspan="8" class="empty">Verified users appear here the moment they confirm</td></tr>') + '</tbody>';
+      $$('[data-del]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          modal({ title: 'Delete this user?', body: '<p class="soft" style="margin:0;line-height:22px">This removes the contact and its history from the dashboard. It cannot be undone.</p>', actions: [{ label: 'Cancel', value: false, kind: 'btn-ghost' }, { label: 'Delete', value: true, kind: 'btn-danger-solid' }] }).then(function (ok) {
+            if (ok) api('DELETE', '/api/admin/users/' + b.dataset.del).then(function () { toast('User deleted'); loadUsers(); }).catch(fail);
+          });
+        });
+      });
+    }).catch(fail);
+  }
+
+  // ================= Apps =================
+  VIEWS.apps = function () {
+    if (state.app) return appDetail();
+    var counts = {}; state.apps.forEach(function (a) { counts[a.kind] = (counts[a.kind] || 0) + 1; });
+    var kf = state.kindFilter || 'all';
+    var segOpts = [['all', 'All ' + state.apps.length]].concat(Object.keys(KINDS).filter(function (k) { return counts[k]; }).map(function (k) { return [k, KINDS[k][1] + ' ' + counts[k]]; }));
+    main.innerHTML = '<section>' + head('Apps', 'Connect as many websites, web apps and mobile apps as you need. Each one gets its own keys, rules, emails and webhook.', '<button class="btn btn-primary" id="app-new">' + I('plus') + 'Create app</button>') +
+      (segOpts.length > 2 ? '<div style="margin-bottom:20px">' + seg('kf', kf, segOpts) + '</div>' : '') +
+      '<div class="g3" id="app-list"></div></section>';
+    wireSeg(main, function (k, v) { state.kindFilter = v; VIEWS.apps(); });
+    var list = state.apps.filter(function (a) { return kf === 'all' || a.kind === kf; });
+    $('#app-list').innerHTML = list.map(function (a) {
+      return '<button class="panel app-card" data-open="' + a.id + '">' +
+        '<span class="row between" style="width:100%"><span class="ichip" style="background:' + esc(a.appearance.accent) + ';color:' + readable(a.appearance.accent) + '">' + I(kindOf(a)[0]) + '</span>' + (a.active ? '<span class="pill pill-ok">Active</span>' : '<span class="pill pill-warn">Paused</span>') + '</span>' +
+        '<span><span style="display:block;font-size:17px;font-weight:700;line-height:24px">' + esc(a.name) + '</span><span class="muted" style="display:block;margin-top:4px">' + kindOf(a)[1] + (host(a.url) ? ', ' + esc(host(a.url)) : '') + '</span>' + (a.notes ? '<span class="soft" style="display:block;margin-top:4px;font-size:13px">' + esc(a.notes.slice(0, 80)) + '</span>' : '') + '</span>' +
+        '<span class="row" style="width:100%">' + a.channels.split(',').map(function (c) { return chDot(c); }).join('') + '<span class="mono muted" style="margin-left:auto;font-size:12px">' + esc(a.secret_hint) + '</span></span></button>';
+    }).join('');
+    $$('[data-open]').forEach(function (r) { r.addEventListener('click', function () { go('apps/' + r.dataset.open + '/general'); }); });
+    $('#app-new').addEventListener('click', createAppModal);
+  };
+
+  function kindCards(value, name) {
+    name = name || 'm-kind';
+    return '<div class="kind-cards">' + Object.keys(KINDS).map(function (k) { var K = KINDS[k]; return '<label class="kind-card"><input type="radio" name="' + name + '" value="' + k + '"' + (k === value ? ' checked' : '') + '><span class="ichip">' + I(K[0]) + '</span><span><b>' + K[1] + '</b><small>' + K[2] + '</small></span></label>'; }).join('') + '</div>';
+  }
+  function createAppModal() {
+    modal({
+      title: 'Create new app', wide: true,
+      body: field({ id: 'm-name', label: 'Friendly name', placeholder: 'Acme sign-up', tip: 'Shown to your users in emails, SMS and WhatsApp messages, for example "Your Acme code is 482916". Use your product or brand name.', attrs: ' maxlength="40"' }) +
+        '<div class="consent-box" style="margin-top:16px"><input type="checkbox" id="m-auth"><div><label for="m-auth">Authorize the use of this name</label><p>I confirm this name belongs to my organisation and may appear in verification messages sent to my users.</p></div></div>' +
+        '<hr class="divider"><h3 style="margin:0 0 4px;font-size:16px;font-weight:700">Platform</h3><p class="help" style="margin:0 0 16px">Where your users verify. You can add as many apps as you need, each with its own keys.</p>' +
+        kindCards('website') + '<div style="margin-top:16px">' + field({ id: 'm-url', label: 'App or site URL', placeholder: 'https://yourdomain.com', help: 'Optional. Website, web app address or store link.' }) + '</div>' +
+        '<hr class="divider"><h3 style="margin:0 0 4px;font-size:16px;font-weight:700">Verification channels</h3><p class="help" style="margin:0 0 16px">Turn on the channels this app may use. API calls for a turned-off channel are refused.</p>' +
+        channelCards(['sms', 'whatsapp', 'email']) +
+        '<hr class="divider">' + field({ id: 'm-notes', label: 'Notes', type: 'textarea', rows: 2, placeholder: 'What this app is for, who owns it', tip: 'Only visible in this dashboard.' }),
+      wire: function (root) { wireChannelCards(root); },
+      actions: [{ label: 'Cancel', value: null, kind: '' }, { label: 'Continue', kind: 'btn-primary', run: function (root) {
+        var name = $('#m-name', root).value.trim();
+        if (!name) return Promise.reject(new Error('Give the app a friendly name.'));
+        if (!$('#m-auth', root).checked) return Promise.reject(new Error('Tick the box to authorize the use of this name.'));
+        var channels = $$('.ch-card input.real', root).filter(function (x) { return x.checked; }).map(function (x) { return x.closest('.ch-card').dataset.ch; });
+        if (!channels.length) return Promise.reject(new Error('Turn on at least one channel.'));
+        var url = $('#m-url', root).value.trim();
+        if (url && !/^https:\/\/\S+$/.test(url)) return Promise.reject(new Error('Use an https:// address for the app URL.'));
+        var kind = ($('input[name=m-kind]:checked', root) || {}).value || 'website';
+        return api('POST', '/api/admin/apps', { name: name, authorizeName: true, kind: kind, url: url, channels: channels, notes: $('#m-notes', root).value });
+      } }]
+    }).then(function (r) {
+      if (!r) return;
+      loadApps().then(function () { return showSecretOnce('Your secret API key', r.secretKey); }).then(function () { go('apps/' + r.app.id + '/general'); });
+    });
+  }
+
+  function currentApp() { return state.apps.filter(function (a) { return a.id === state.app; })[0]; }
+  function saveApp(patch, msg) {
+    return api('PATCH', '/api/admin/apps/' + state.app, patch).then(function (a) {
+      state.apps = state.apps.map(function (x) { return x.id === a.id ? a : x; });
+      toast(msg || 'Saved');
+      return a;
+    }).catch(function (e) { fail(e); throw e; });
+  }
+
+  var TABS = [['general', 'General'], ['email', 'Email customize'], ['messages', 'SMS and WhatsApp'], ['widget', 'Widget'], ['keys', 'Keys'], ['access', 'App and access'], ['webhook', 'Webhook'], ['danger', 'Delete']];
+  function appDetail() {
+    var a = currentApp();
+    if (!a) { state.app = null; return VIEWS.apps(); }
+    main.innerHTML = '<section><button class="crumb" id="back">' + I('left', ' style="width:16px;height:16px"') + 'All apps</button>' +
+      '<div class="hero"><span class="hero-icon">' + I(kindOf(a)[0]) + '</span><div><h1>' + esc(a.name) + '</h1><p>' + kindOf(a)[1] + (host(a.url) ? ', ' + esc(host(a.url)) : '') + '. ' + esc(a.notes || 'Verification by ' + a.channels.split(',').map(function (c) { return CH[c]; }).join(', ')) + '</p></div>' +
+      '<span class="status' + (a.active ? '' : ' off') + '"><i></i>' + (a.active ? 'Active' : 'Paused') + '</span></div>' +
+      '<div class="tabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (state.appTab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="tab"></div></section>';
+    $('#back').addEventListener('click', function () { go('apps'); });
+    $$('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { go('apps/' + a.id + '/' + b.dataset.tab); }); });
+    ({ general: tabGeneral, email: tabEmail, messages: tabMessages, widget: tabWidget, keys: tabKeys, access: tabAccess, webhook: tabWebhook, danger: tabDanger }[state.appTab] || tabGeneral)(a);
+  }
+
+  // ---- General (from the plugin reference) ----
+  function tabGeneral(a) {
+    var S = a.settings;
+    $('#tab').innerHTML = '<div class="stack">' +
+      panel({ icon: 'bolt', title: 'App status', body: '<div class="toggle-row"><div><h3>Accept verifications</h3><p>When on, your API and widget can send and check codes. When off, every request for this app is refused, so your app should fall back to its normal flow.</p></div><span class="row" style="gap:12px;flex-wrap:nowrap">' + sw('g-active', a.active, 'Accept verifications') + '<span class="toggle-state' + (a.active ? ' on' : '') + '" id="g-active-l">' + (a.active ? 'ON' : 'OFF') + '</span></span></div>' }) +
+      panel({ icon: 'msg', title: 'Channels', desc: 'Channels this app may use. Each also needs to be set up on the Channels page.', body: channelCards(a.channels.split(',')) }) +
+      panel({ icon: 'grid', title: 'OTP configuration', body: '<div class="g2">' +
+        field({ id: 'g-len', label: 'OTP length', type: 'select', value: S.codeLength, options: [[4, '4 digits'], [6, '6 digits'], [8, '8 digits']], help: 'Number of digits in emailed and texted codes.' }) +
+        field({ id: 'g-exp', label: 'OTP expiry', type: 'number', value: S.expiryMinutes, suffix: 'minutes', attrs: ' min="1" max="60"', help: 'Codes stop working after this long. Users can ask for a new one.' }) +
+        field({ id: 'g-cool', label: 'Resend cooldown', type: 'number', value: S.resendCooldown, suffix: 'seconds', attrs: ' min="10" max="600"', help: 'After sending or resending, the resend button waits this long.' }) +
+        field({ id: 'g-inb', label: 'Inbound code expiry', type: 'number', value: S.inboundMinutes, suffix: 'minutes', attrs: ' min="2" max="60"', help: 'How long a user has to send the WhatsApp or SMS code from their phone.' }) + '</div>' }) +
+      panel({ icon: 'lock', title: 'Security and lockout', body: '<div class="g2">' +
+        field({ id: 'g-att', label: 'Max wrong attempts', type: 'number', value: S.maxAttempts, attrs: ' min="1" max="10"', help: 'After this many wrong codes the request is blocked.' }) +
+        field({ id: 'g-lock', label: 'Lockout duration', type: 'number', value: S.lockoutMinutes, suffix: 'minutes', attrs: ' min="0" max="1440"', help: 'How long a blocked recipient waits before new codes are sent or checked. 0 turns lockout off.' }) +
+        field({ id: 'g-res', label: 'Block resend after', type: 'number', value: S.maxResends, suffix: 'resends', attrs: ' min="0" max="20"', help: 'Resends allowed per request. 0 means no limit; hourly caps per recipient still apply.' }) +
+        field({ id: 'g-notes', label: 'Notes', value: a.notes, placeholder: 'What this app is for', help: 'Only visible in this dashboard.' }) + '</div>',
+        foot: '<span class="note">Changes apply to new codes right away</span><button class="btn btn-primary" id="g-save">' + I('save') + 'Save settings</button>' }) +
+      '<div class="g2">' +
+      panel({ icon: 'help', title: 'How it works', body: '<ol class="howto"><li><span class="n">1</span><span>Your server calls <code>POST /api/v1/verifications</code> with the user\'s email or number.</span></li><li><span class="n">2</span><span>berthpass sends a ' + S.codeLength + '-digit code, or returns a code the user sends you on WhatsApp.</span></li><li><span class="n">3</span><span>Your server checks what the user typed with <code>/verifications/check</code>.</span></li><li><span class="n">4</span><span>On success you mark the user verified and get a signed webhook.</span></li></ol>' }) +
+      panel({ icon: 'shield', tone: 'ok', title: 'Security notes', body: '<ul class="howto"><li><span class="ck">' + I('check') + '</span><span>Secret keys are stored as hashes and refused from browsers.</span></li><li><span class="ck">' + I('check') + '</span><span>Codes are never stored, only keyed hashes compared in constant time.</span></li><li><span class="ck">' + I('check') + '</span><span>' + S.maxAttempts + ' wrong codes block the request' + (S.lockoutMinutes ? ' and lock the recipient for ' + S.lockoutMinutes + ' min' : '') + '.</span></li><li><span class="ck">' + I('check') + '</span><span>Codes expire after ' + S.expiryMinutes + ' min and each one works once.</span></li><li><span class="ck">' + I('check') + '</span><span>Webhooks are signed with a timestamp to stop replays.</span></li></ul>' }) +
+      '</div></div>';
+    $('#g-active').addEventListener('change', function (e) {
+      $('#g-active-l').textContent = e.target.checked ? 'ON' : 'OFF'; $('#g-active-l').classList.toggle('on', e.target.checked);
+      saveApp({ active: e.target.checked }, e.target.checked ? 'Verifications turned on' : 'Verifications paused').then(appDetail);
+    });
+    wireChannelCards($('#tab'), function (ch, on, list) {
+      if (!list.length) { toast('Keep at least one channel on', 'err'); return false; }
+      saveApp({ channels: list }, CH[ch] + (on ? ' turned on' : ' turned off'));
+    });
+    $('#g-save').addEventListener('click', function () {
+      saveApp({ notes: $('#g-notes').value, settings: { codeLength: +$('#g-len').value, expiryMinutes: +$('#g-exp').value, resendCooldown: +$('#g-cool').value, inboundMinutes: +$('#g-inb').value, maxAttempts: +$('#g-att').value, lockoutMinutes: +$('#g-lock').value, maxResends: +$('#g-res').value } }, 'Settings saved').then(appDetail);
+    });
+  }
+
+  // ---- Email customize (from the email reference) ----
+  var PRESETS = [['Indigo', '#4f46e5'], ['Violet', '#7c3aed'], ['Blue', '#2563eb'], ['Teal', '#0d9488'], ['Green', '#16a34a'], ['Orange', '#ea580c'], ['Rose', '#e11d48'], ['Ink', '#111827']];
+  function swatchPicker(id, value) {
+    return '<div class="swatches" data-swatch="' + id + '">' + PRESETS.map(function (p) { return '<button type="button" title="' + p[0] + '" aria-label="' + p[0] + '" data-c="' + p[1] + '" style="background:' + p[1] + '" aria-pressed="' + (p[1].toLowerCase() === String(value).toLowerCase()) + '"></button>'; }).join('') +
+      '<span class="color-in"><input type="color" id="' + id + '-c" value="' + esc(value) + '" aria-label="Custom colour"><input class="input mono" id="' + id + '-h" value="' + esc(value) + '" maxlength="7" aria-label="Hex colour"></span></div>';
+  }
+  function wireSwatch(id, onChange) {
+    var set = function (hex, silent) {
+      if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+      hex = hex.toLowerCase(); $('#' + id + '-c').value = hex; $('#' + id + '-h').value = hex;
+      $$('[data-swatch="' + id + '"] [data-c]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c.toLowerCase() === hex)); });
+      if (!silent) onChange(hex);
+    };
+    $$('[data-swatch="' + id + '"] [data-c]').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.c); }); });
+    $('#' + id + '-c').addEventListener('input', function (e) { set(e.target.value); });
+    $('#' + id + '-h').addEventListener('input', function (e) { var v = e.target.value.trim(); if (v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) set(v); });
+    return set;
+  }
+  var EMAIL_DEFAULTS = { emailSubject: '{code} is your {app} verification code', emailHeading: 'Verify your email address', emailGreeting: 'Hello,', emailIntro: 'Use the code below to confirm your email address with {app}.', emailCodeLabel: 'Your verification code', emailFooter: 'If you did not request this code, you can ignore this email. {app} will never ask you to share it.', emailCopyright: '© {year} {app}. All rights reserved.' };
+  function tabEmail(a) {
+    var t = JSON.parse(JSON.stringify(a.templates));
+    var color = t.emailColor || a.appearance.accent;
+    $('#tab').innerHTML = '<div class="editor"><div class="stack">' +
+      panel({ icon: 'palette', title: 'Header', body: '<div class="stack">' +
+        '<div class="field"><span class="label">Style</span>' + seg('emailHeader', t.emailHeader, [['band', 'Colour band'], ['plain', 'Plain']]) + '</div>' +
+        '<div class="field"><span class="label">Brand colour</span>' + swatchPicker('ec', color) + '<p class="help">Used for the header band and the code panel. Defaults to the widget accent.</p></div>' +
+        field({ id: 'e-logo', label: 'Logo URL', value: a.appearance.logo, placeholder: 'https://yourdomain.com/logo.png', help: 'HTTPS only, shown 32px tall. Without a logo the app name is used. Shared with the widget.' }) + '</div>' }) +
+      panel({ icon: 'note', title: 'Content', desc: 'Placeholders: <code>{app}</code> <code>{code}</code> <code>{minutes}</code> <code>{year}</code>', body: '<div class="stack">' +
+        field({ id: 'e-subject', label: 'Subject', value: t.emailSubject, attrs: ' maxlength="120"' }) +
+        field({ id: 'e-heading', label: 'Heading', value: t.emailHeading, attrs: ' maxlength="100"' }) +
+        '<div class="g2">' + field({ id: 'e-greeting', label: 'Greeting', value: t.emailGreeting, placeholder: 'Hello,', attrs: ' maxlength="80"' }) + field({ id: 'e-label', label: 'Code label', value: t.emailCodeLabel, attrs: ' maxlength="60"' }) + '</div>' +
+        field({ id: 'e-intro', label: 'Message', type: 'textarea', rows: 3, value: t.emailIntro, attrs: ' maxlength="600"' }) +
+        field({ id: 'e-footer', label: 'Footer note', type: 'textarea', rows: 2, value: t.emailFooter, attrs: ' maxlength="400"' }) +
+        field({ id: 'e-copy', label: 'Copyright line', value: t.emailCopyright, placeholder: '© {year} {app}. All rights reserved.', attrs: ' maxlength="160"' }) + '</div>',
+        foot: '<button class="btn btn-ghost" id="e-reset">Reset</button><button class="btn btn-primary" id="e-save">' + I('save') + 'Save email</button>' }) +
+      panel({ icon: 'send', title: 'Send a test', body: '<div class="row" style="flex-wrap:nowrap"><input class="input" id="e-to" type="email" placeholder="you@example.com" aria-label="Send test to"><button class="btn" id="e-test" style="height:44px">' + I('send') + 'Send test</button></div><p class="help" style="margin-top:8px">Sends this draft with a sample code. In dry run it lands on the Channels page.</p>' }) +
+      '</div><div class="panel stage"><div class="stage-bar"><strong>Live preview</strong>' + seg('mw', state.mailWidth, [['desktop', I('monitor', ' style="width:15px;height:15px"') + 'Desktop'], ['mobile', I('phone', ' style="width:15px;height:15px"') + 'Mobile']]) + '</div>' +
+      '<div class="inbox-head"><div class="inbox-subj"><span id="pv-subj"></span><span class="inbox-chip">Inbox</span></div>' +
+      '<div class="inbox-from"><img src="/assets/img/sender-avatar.jpg" alt="" width="40" height="40"><div class="who-col"><div class="who-line"><b id="pv-from-name">' + esc(a.name) + '</b> <span id="pv-from-mail">&lt;no-reply@example.com&gt;</span></div><div class="to">to me</div></div>' +
+      '<span class="when" id="pv-time"></span></div></div>' +
+      '<div class="mail-frame-wrap"><iframe class="mail-frame' + (state.mailWidth === 'mobile' ? ' mobile' : '') + '" id="pv-mail" sandbox="allow-same-origin" title="Email preview"></iframe></div></div></div>';
+    var draft = function () {
+      return {
+        emailHeader: t.emailHeader, emailColor: color, emailSubject: $('#e-subject').value, emailHeading: $('#e-heading').value, emailGreeting: $('#e-greeting').value,
+        emailCodeLabel: $('#e-label').value, emailIntro: $('#e-intro').value, emailFooter: $('#e-footer').value, emailCopyright: $('#e-copy').value
+      };
+    };
+    var logo = function () { var v = $('#e-logo').value.trim(); return /^https:\/\/\S+$/.test(v) || !v ? v : a.appearance.logo; };
+    var timer;
+    var render = function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        api('POST', '/api/admin/apps/' + a.id + '/email-preview', { templates: draft(), appearance: { logo: logo() } }).then(function (r) { $('#pv-mail').srcdoc = r.html; $('#pv-subj').textContent = r.subject; if (r.from) { $('#pv-from-name').textContent = r.from.name; $('#pv-from-mail').textContent = '<' + r.from.email + '>'; } $('#pv-time').textContent = new Date().toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (now)'; }).catch(function () {});
+      }, 180);
+    };
+    var fit = function () { try { var f = $('#pv-mail'); f.style.height = (f.contentDocument.documentElement.scrollHeight + 4) + 'px'; } catch (e) {} };
+    $('#pv-mail').addEventListener('load', fit);
+    wireSeg($('#tab'), function (k, v) {
+      if (k === 'emailHeader') t.emailHeader = v;
+      if (k === 'mw') { state.mailWidth = v; $('#pv-mail').classList.toggle('mobile', v === 'mobile'); setTimeout(fit, 260); return; }
+      render();
+    });
+    wireSwatch('ec', function (hex) { color = hex; render(); });
+    $$('#tab input:not([type=color]), #tab textarea').forEach(function (i) { if (i.id !== 'e-to') i.addEventListener('input', render); });
+    render();
+    $('#e-save').addEventListener('click', function () { saveApp({ templates: draft(), appearance: { logo: logo() } }, 'Email saved'); });
+    $('#e-reset').addEventListener('click', function () {
+      var d = EMAIL_DEFAULTS;
+      $('#e-subject').value = d.emailSubject; $('#e-heading').value = d.emailHeading; $('#e-greeting').value = d.emailGreeting; $('#e-intro').value = d.emailIntro; $('#e-label').value = d.emailCodeLabel; $('#e-footer').value = d.emailFooter; $('#e-copy').value = d.emailCopyright;
+      render(); toast('Defaults loaded, save to apply');
+    });
+    $('#e-test').addEventListener('click', function () {
+      api('POST', '/api/admin/apps/' + a.id + '/email-test', { to: $('#e-to').value, templates: draft(), appearance: { logo: logo() } }).then(function (r) { toast('Test sent to ' + r.sent); }).catch(fail);
+    });
+  }
+
+  // ---- SMS and WhatsApp ----
+  function tabMessages(a) {
+    var t = a.templates;
+    $('#tab').innerHTML = '<div class="editor"><div class="stack">' +
+      panel({ icon: 'sms', title: 'SMS text', desc: 'Sent in gateway and HTTP modes. Must include <code>{code}</code>.', body: field({ id: 'tp-sms', label: 'Message', type: 'textarea', rows: 3, value: t.sms, attrs: ' maxlength="300"', help: '<span id="tp-sms-len"></span>' }) }) +
+      panel({ icon: 'whatsapp', title: 'Inbound message', desc: 'What users send you on WhatsApp or SMS in inbound mode. Must include <code>{code}</code>.', body: field({ id: 'tp-inbound', label: 'Prefilled message', value: t.inbound, attrs: ' maxlength="200"' }),
+        foot: '<button class="btn btn-primary" id="tp-save">' + I('save') + 'Save messages</button>' }) +
+      '</div><div class="stack">' + panel({ icon: 'sms', title: 'SMS preview', body: '<div class="bubble" id="pv-sms"></div>' }) + panel({ icon: 'whatsapp', tone: 'ok', title: 'WhatsApp preview', body: '<div class="bubble me" id="pv-inbound"></div>' }) + '</div></div>';
+    var fill = function (s, code) { return String(s).replace(/\{code\}/g, code).replace(/\{app\}/g, a.name).replace(/\{minutes\}/g, a.settings.expiryMinutes).replace(/\{year\}/g, new Date().getFullYear()); };
+    var draw = function () {
+      var sms = fill($('#tp-sms').value, '48291673'.slice(0, a.settings.codeLength));
+      $('#pv-sms').textContent = sms;
+      $('#pv-inbound').textContent = fill($('#tp-inbound').value, 'K7Q3PX');
+      $('#tp-sms-len').textContent = sms.length + ' characters, ' + (sms.length <= 160 ? '1 SMS part' : Math.ceil(sms.length / 153) + ' SMS parts');
+    };
+    $$('#tab textarea, #tab input').forEach(function (i) { i.addEventListener('input', draw); });
+    draw();
+    $('#tp-save').addEventListener('click', function () {
+      var body = { sms: $('#tp-sms').value, inbound: $('#tp-inbound').value };
+      if (body.sms.indexOf('{code}') === -1 || body.inbound.indexOf('{code}') === -1) return toast('Both messages need {code}', 'err');
+      saveApp({ templates: body }, 'Messages saved');
+    });
+  }
+
+  // ---- Widget appearance ----
+  var DEFAULT_LOOK = { theme: 'auto', accent: '#4f46e5', radius: 'soft', font: 'inherit', surface: 'card', align: 'left', density: 'comfortable', title: 'Confirm your contact', subtitle: 'Choose where we can reach you', button: '', logo: '', consentText: 'Keep me posted with offers and updates' };
+  function tabWidget(a, draftIn) {
+    var d = JSON.parse(JSON.stringify(draftIn || a.appearance));
+    $('#tab').innerHTML = '<div class="editor"><div class="stack">' +
+      panel({ icon: 'palette', title: 'Look', body: '<div class="stack">' +
+        '<div class="field"><span class="label">Theme</span>' + seg('theme', d.theme, [['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']]) + '</div>' +
+        '<div class="field"><span class="label">Accent</span>' + swatchPicker('wa', d.accent) + '</div>' +
+        '<div class="g2"><div class="field"><span class="label">Corners</span>' + seg('radius', d.radius, [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]) + '</div>' +
+        '<div class="field"><span class="label">Surface</span>' + seg('surface', d.surface, [['card', 'Card'], ['elevated', 'Raised'], ['flat', 'Flat']]) + '</div>' +
+        '<div class="field"><span class="label">Alignment</span>' + seg('align', d.align, [['left', 'Left'], ['center', 'Center']]) + '</div>' +
+        '<div class="field"><span class="label">Density</span>' + seg('density', d.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']]) + '</div></div>' +
+        '<div class="field"><span class="label">Font</span>' + seg('font', d.font, [['inherit', 'Match your site'], ['system', 'System'], ['serif', 'Serif titles']]) + '</div>' +
+        field({ id: 'w-logo', label: 'Logo URL', value: d.logo, placeholder: 'https://yourdomain.com/logo.svg', help: 'HTTPS only. Shown 28px tall above the title.' }) + '</div>' }) +
+      panel({ icon: 'note', title: 'Words', body: '<div class="stack">' + field({ id: 'w-title', label: 'Title', value: d.title, attrs: ' maxlength="80"' }) + field({ id: 'w-sub', label: 'Subtitle', value: d.subtitle, attrs: ' maxlength="160"' }) +
+        '<div class="g2">' + field({ id: 'w-btn', label: 'Button label', value: d.button, placeholder: 'Send code', attrs: ' maxlength="40"' }) + field({ id: 'w-consent', label: 'Opt-in text', value: d.consentText, attrs: ' maxlength="240"' }) + '</div></div>',
+        foot: '<button class="btn btn-ghost" id="w-reset">Reset</button><button class="btn btn-primary" id="w-save">' + I('save') + 'Save widget</button>' }) +
+      '</div><div class="panel stage"><div class="stage-bar">' + seg('pstate', state.previewState, [['start', 'Start'], ['code', 'Code'], ['inbound', 'WhatsApp'], ['done', 'Verified']]) +
+      seg('pbg', state.previewBg, [['light', I('sun', ' style="width:15px;height:15px"'), 'Light page'], ['dark', I('moon', ' style="width:15px;height:15px"'), 'Dark page']]) + '</div>' +
+      '<div class="stage-canvas ' + state.previewBg + '" id="w-canvas"><div id="w-preview"></div></div></div></div>';
+    var chs = a.channels.split(',').map(function (c) { return { id: c, mode: c === 'whatsapp' ? 'inbound' : 'send' }; });
+    var cfg = function () { var ap = JSON.parse(JSON.stringify(d)); if (ap.theme === 'auto') ap.theme = state.previewBg; return { name: a.name, appearance: ap, channels: chs, codeLength: a.settings.codeLength, defaultCountry: '971' }; };
+    var widget = window.berthpass.mount($('#w-preview'), { preview: cfg(), previewState: state.previewState, consent: 'optional', overrides: {} });
+    var refresh = function () { widget.update(cfg(), state.previewState); };
+    wireSeg($('#tab'), function (k, v) {
+      if (k === 'pstate') state.previewState = v;
+      else if (k === 'pbg') { state.previewBg = v; $('#w-canvas').className = 'stage-canvas ' + v; }
+      else d[k] = v;
+      refresh();
+    });
+    wireSwatch('wa', function (hex) { d.accent = hex; refresh(); });
+    [['#w-title', 'title'], ['#w-sub', 'subtitle'], ['#w-btn', 'button'], ['#w-consent', 'consentText'], ['#w-logo', 'logo']].forEach(function (x) {
+      $(x[0]).addEventListener('input', function (e) { d[x[1]] = e.target.value; if (x[1] !== 'logo' || /^https:\/\/\S+$/.test(d.logo) || !d.logo) refresh(); });
+    });
+    $('#w-save').addEventListener('click', function () { saveApp({ appearance: d }, 'Widget saved'); });
+    $('#w-reset').addEventListener('click', function () { tabWidget(a, DEFAULT_LOOK); toast('Defaults loaded, save to apply'); });
+  }
+
+  // ---- Keys ----
+  function tabKeys(a) {
+    var snippet = '<div data-berthpass data-public-key="' + a.public_key + '"></div>\n<script src="' + state.me.publicUrl + '/widget.js" async><\/script>';
+    var GUIDE = {
+      website: ['globe', 'info', 'Website', 'Use the drop-in widget below on pages without a backend, or the WordPress plugin for WooCommerce and WordPress sign-up. Sites with a backend can call the API with the secret key.'],
+      webapp: ['webapp', 'info', 'Web app', 'Call the API from your web app\'s backend with the secret key. Your frontend talks to your backend, never to berthpass with the secret key.'],
+      mobile: ['phone', '', 'Mobile app', 'Never ship the secret key inside the iOS or Android app, because anyone can pull it out of the build. The app asks your backend to send and check codes, and your backend calls berthpass.'],
+      server: ['server', 'info', 'Backend service', 'Call the API from your server with the secret key, and lock it to your server IPs under App and access.']
+    }[a.kind] || null;
+    $('#tab').innerHTML = '<div class="stack">' +
+      (GUIDE ? '<div class="notice ' + GUIDE[1] + '"><span class="ichip ' + (GUIDE[1] ? '' : 'warn') + '">' + I(GUIDE[0]) + '</span><div><strong>' + GUIDE[2] + '</strong><div class="soft" style="margin-top:2px;line-height:20px">' + GUIDE[3] + '</div></div></div>' : '') +
+      panel({ icon: 'key', title: 'Secret API key', desc: 'For your server only, sent as a Bearer token. Shown once; berthpass keeps only a hash.', body: '<div class="keyline"><div class="keybox">' + esc(a.secret_hint) + '</div><button class="btn" id="rot-secret" style="height:44px">' + I('refresh') + 'Roll key</button></div><p class="help" style="margin-top:10px">Last rolled ' + when(a.key_rotated_at || a.created_at) + '</p>' }) +
+      panel({ icon: 'shield', title: 'Signing secret', desc: 'Verifies webhook signatures and widget tokens on your server. Encrypted at rest.', body: '<div class="keyline"><div class="keybox" id="sign-box">whsec_••••••••••••••••••••••••••••</div><button class="btn" id="reveal-sign" style="height:44px">' + I('eye') + 'Reveal</button><button class="btn" id="rot-sign" style="height:44px">' + I('refresh') + 'Roll</button></div>' }) +
+      panel({ icon: 'globe', title: 'Public key and widget', desc: 'Safe in page HTML. Only the drop-in widget uses it, and only from your allowed origins.', body: '<div class="stack"><div class="keyline"><div class="keybox">' + esc(a.public_key) + '</div><button class="btn" style="height:44px" data-copy="' + esc(a.public_key) + '">' + I('copy') + 'Copy</button><button class="btn" id="rot-public" style="height:44px">' + I('refresh') + 'Roll</button></div>' +
+        '<div class="field"><span class="label">Embed code</span>' + codeBlock(snippet, 'embed') + '<p class="help">Paste into an Elementor HTML widget or any page that has no backend of its own.</p></div></div>' }) +
+      '</div>';
+    wireCopy($('#tab'));
+    $('#rot-secret').addEventListener('click', function () {
+      withPassword('Roll the secret key?', 'The current key stops working immediately. Update your server environment right after.', function (pw) { return api('POST', '/api/admin/apps/' + a.id + '/rotate', { which: 'secret', password: pw }); }, 'Roll key', true)
+        .then(function (r) { if (r) loadApps().then(function () { return showSecretOnce('Your new secret key', r.secretKey); }).then(appDetail); });
+    });
+    $('#reveal-sign').addEventListener('click', function () {
+      withPassword('Reveal signing secret', 'Confirm it is you to show the signing secret.', function (pw) { return api('POST', '/api/admin/apps/' + a.id + '/signing-secret', { password: pw }); }, 'Reveal').then(function (r) {
+        if (!r) return;
+        $('#sign-box').textContent = r.signingSecret;
+        var b = $('#reveal-sign'); var nb = b.cloneNode(false); nb.innerHTML = I('copy') + 'Copy'; b.replaceWith(nb);
+        nb.addEventListener('click', function () { copy(r.signingSecret, 'Signing secret'); });
+      });
+    });
+    $('#rot-sign').addEventListener('click', function () {
+      withPassword('Roll the signing secret?', 'Webhooks and widget tokens are signed with the new secret right away. Update your server to match.', function (pw) { return api('POST', '/api/admin/apps/' + a.id + '/rotate', { which: 'signing', password: pw }); }, 'Roll secret', true)
+        .then(function (r) { if (r) showSecretOnce('New signing secret', r.signingSecret, 'Update it wherever you verify webhooks or tokens. You can reveal it again from this page.'); });
+    });
+    $('#rot-public').addEventListener('click', function () {
+      withPassword('Roll the public key?', 'Pages using the old key stop showing the widget until you update the embed code.', function (pw) { return api('POST', '/api/admin/apps/' + a.id + '/rotate', { which: 'public', password: pw }); }, 'Roll key', true)
+        .then(function (r) { if (r) loadApps().then(function () { toast('Public key rolled'); appDetail(); }); });
+    });
+  }
+
+  function tabAccess(a) {
+    $('#tab').innerHTML = panel({ icon: 'globe', title: 'Access rules', body: '<div class="stack">' +
+      field({ id: 'ac-name', label: 'Friendly name', value: a.name, attrs: ' maxlength="40"', help: 'Shown to users as the sender name and in message templates.' }) +
+      '<div class="field"><span class="label">Platform</span>' + kindCards(a.kind, 'ac-kind') + '</div>' +
+      field({ id: 'ac-url', label: 'App or site URL', value: a.url, placeholder: 'https://yourdomain.com', help: 'Optional. HTTPS only.' }) +
+      field({ id: 'ac-ips', label: 'API IP allowlist', value: a.api_ips.split(',').filter(Boolean).join(', '), placeholder: '203.0.113.10, 198.51.100.0/24', mono: true, help: 'Only these server IPs may use the secret key. Leave empty to allow any.' }) +
+      field({ id: 'ac-origins', label: 'Widget origins', value: a.origins.split(',').filter(Boolean).join(', '), placeholder: 'https://yourdomain.com', mono: true, help: 'Websites allowed to load the widget with the public key.' }) + '</div>',
+      foot: '<button class="btn btn-primary" id="ac-save">' + I('save') + 'Save access</button>' });
+    $('#ac-save').addEventListener('click', function () { saveApp({ name: $('#ac-name').value, kind: ($('input[name=ac-kind]:checked') || {}).value, url: $('#ac-url').value, api_ips: $('#ac-ips').value, origins: $('#ac-origins').value }, 'Access saved').then(appDetail); });
+  }
+
+  function tabWebhook(a) {
+    var sample = '{\n  "id": "evt_...",\n  "type": "verification.verified",\n  "app": { "id": "' + a.id + '", "name": "' + a.name.replace(/"/g, '') + '" },\n  "data": {\n    "verification": {\n      "id": "vf_...", "channel": "email", "to": "user@example.com",\n      "ref": "user_42", "verified_at": "..."\n    }\n  }\n}';
+    $('#tab').innerHTML = '<div class="split"><div class="stack">' + panel({ icon: 'hook', title: 'Endpoint', body: field({ id: 'wh-url', label: 'Webhook URL', value: a.webhook_url, placeholder: 'https://api.yourdomain.com/hooks/berthpass', mono: true, help: 'HTTPS only. Private and internal addresses are refused.' }),
+      foot: '<button class="btn btn-primary" id="wh-save">' + I('save') + 'Save webhook</button>' }) +
+      panel({ icon: 'code', title: 'Payload', body: codeBlock(sample, 'wh-sample') }) + '</div>' +
+      panel({ icon: 'shield', tone: 'ok', title: 'Verify every delivery', body: '<ul class="howto"><li><span class="ck">' + I('check') + '</span><span>Read the <code>X-Berthpass-Signature</code> header: <code>t=…,v1=…</code></span></li><li><span class="ck">' + I('check') + '</span><span>HMAC-SHA256 of <code>t.body</code> with the signing secret must equal <code>v1</code>.</span></li><li><span class="ck">' + I('check') + '</span><span>Reject anything older than five minutes.</span></li><li><span class="ck">' + I('check') + '</span><span>The Node, PHP and Python SDKs do all three in one call.</span></li></ul>' }) + '</div>';
+    wireCopy($('#tab'));
+    $('#wh-save').addEventListener('click', function () {
+      var v = $('#wh-url').value.trim();
+      if (v && !/^https:\/\//.test(v)) return toast('Use an https:// address', 'err');
+      saveApp({ webhook_url: v }, v ? 'Webhook saved' : 'Webhook removed');
+    });
+  }
+
+  function tabDanger(a) {
+    $('#tab').innerHTML = panel({ icon: 'trash', tone: 'bad', title: 'Delete this app', body: '<p class="soft" style="margin:0;line-height:22px">Removes its keys, verifications and users for good. Integrations using this app stop working at once.</p>', foot: '<button class="btn btn-danger-solid" id="del-app">' + I('trash') + 'Delete ' + esc(a.name) + '</button>' });
+    $('#del-app').addEventListener('click', function () {
+      withPassword('Delete ' + a.name + '?', 'This cannot be undone.', function (pw) { return api('POST', '/api/admin/apps/' + a.id + '/delete', { password: pw }); }, 'Delete app', true)
+        .then(function (r) { if (r) loadApps().then(function () { toast('App deleted'); go('apps'); }); });
+    });
+  }
+
+  // ================= API docs =================
+  var SNIPPETS = {
+    curl: function (b) { return '# 1. Send a code\ncurl -X POST ' + b + '/api/v1/verifications \\\n  -H "Authorization: Bearer $BERTHPASS_SECRET_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"channel":"email","to":"user@example.com","ref":"user_42"}\'\n\n# 2. Check the code the user typed\ncurl -X POST ' + b + '/api/v1/verifications/check \\\n  -H "Authorization: Bearer $BERTHPASS_SECRET_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"id":"vf_...","code":"123456"}\''; },
+    node: function (b) { return "import { Berthpass } from './berthpass.mjs'; // sdk/node\n\nconst berthpass = new Berthpass({\n  baseUrl: '" + b + "',\n  secretKey: process.env.BERTHPASS_SECRET_KEY,\n});\n\n// 1. Send a code\nconst v = await berthpass.send({ channel: 'email', to: 'user@example.com', ref: 'user_42', ip: req.ip });\n\n// 2. Check the code the user typed\nconst r = await berthpass.check({ id: v.id, code: req.body.code });\nif (r.valid) {\n  // mark the user verified\n}"; },
+    php: function (b) { return "require 'Berthpass.php'; // sdk/php\n\n$berthpass = new Berthpass('" + b + "', getenv('BERTHPASS_SECRET_KEY'));\n\n// 1. Send a code\n$v = $berthpass->send(['channel' => 'sms', 'to' => '+971501234567', 'ref' => 'user_42', 'ip' => $_SERVER['REMOTE_ADDR']]);\n\n// 2. Check the code the user typed\n$r = $berthpass->check(['id' => $v['id'], 'code' => $_POST['code']]);\nif ($r['valid']) {\n    // mark the user verified\n}"; },
+    python: function (b) { return "from berthpass import Berthpass  # sdk/python\n\nberthpass = Berthpass('" + b + "', os.environ['BERTHPASS_SECRET_KEY'])\n\n# 1. Send a code\nv = berthpass.send(channel='whatsapp', to='+971501234567', ref='user_42')\n\n# 2a. email or SMS: check the code the user typed\nr = berthpass.check(user_input, id=v['id'])\n\n# 2b. WhatsApp inbound: show v['code'] and v['link'], then wait\n#     for the webhook or poll berthpass.get(v['id'])"; },
+    wordpress: function (b) { return "1. Upload wordpress/berthpass-woocommerce.zip under Plugins > Add New > Upload.\n2. Activate it, then open Settings > berthpass OTP.\n3. Paste this server's URL and an app's secret key:\n\n   berthpass URL   " + b + "\n   Secret key   sk_...\n\n4. Turn on Email OTP Verification.\n   WooCommerce and WordPress registration now ask for a code\n   before the account is created."; }
+  };
+  VIEWS.api = function () {
+    var b = state.me.publicUrl, lang = state.apiLang || 'curl';
+    main.innerHTML = '<section>' + head('API docs', 'Send and check one-time codes from your own backend') +
+      '<div class="split"><div class="stack">' +
+      panel({ icon: 'bolt', title: 'Quick start', raw: true, body: '<div class="tabs" style="margin:0;padding:0 16px" role="tablist">' + [['curl', 'cURL'], ['node', 'Node'], ['php', 'PHP'], ['python', 'Python'], ['wordpress', 'WordPress']].map(function (l) { return '<button role="tab" data-lang="' + l[0] + '" aria-selected="' + (lang === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="panel-body">' + codeBlock(SNIPPETS[lang](b), 'qs') + '<p class="help" style="margin-top:12px">Keep the secret key in a server environment variable. Calls that come from a browser are refused. Pass the end user\'s IP as <code>ip</code> so rate limits apply per person.</p></div>' }) +
+      panel({ icon: 'whatsapp', tone: 'ok', title: 'Inbound channels', body: '<p class="soft" style="margin:0;line-height:22px">When WhatsApp or SMS runs in inbound mode, <code>send</code> returns a <code>code</code>, a <code>message</code> and a <code>link</code>. Show the code and the link to your user. They send it from their phone, and you get a <code>verification.verified</code> webhook, or poll <code>GET /api/v1/verifications/:id</code>.</p>' }) +
+      panel({ icon: 'check', title: 'Check responses', desc: 'A check always answers 200 for a known verification. Read valid first.', body: codeBlock('{ "valid": true,  "status": "verified", "to": "user@example.com" }\n{ "valid": false, "status": "pending",  "reason": "wrong_code", "attemptsLeft": 3 }\n{ "valid": false, "status": "blocked",  "reason": "blocked" }\n{ "valid": false, "status": "locked",   "reason": "locked" }\n{ "valid": false, "status": "expired",  "reason": "expired" }', 'check-res') }) +
+      '</div><div class="stack">' +
+      panel({ icon: 'code', title: 'Endpoints', body: [['POST', '/api/v1/verifications', 'Send a code: channel, to, ref, metadata, ip'], ['POST', '/api/v1/verifications/check', 'Check a code: id or to, plus code'], ['GET', '/api/v1/verifications/:id', 'Status, used for inbound polling'], ['POST', '/api/v1/verifications/:id/resend', 'New code, same request'], ['POST', '/api/v1/verifications/:id/cancel', 'Stop a pending request'], ['POST', '/api/v1/token/verify', 'Check a widget token, single use']].map(function (e) {
+        return '<div class="endpoint"><span class="method ' + (e[0] === 'GET' ? 'get' : '') + '">' + e[0] + '</span><div><code style="background:none;padding:0">' + e[1] + '</code><div class="help" style="margin-top:4px">' + e[2] + '</div></div></div>';
+      }).join('') }) +
+      panel({ icon: 'globe', title: 'Base URL', body: '<div class="keyline"><div class="keybox">' + esc(b) + '</div><button class="btn" style="height:44px" data-copy="' + esc(b) + '">' + I('copy') + 'Copy</button></div><p class="help" style="margin-top:10px">Keys live under Apps. SDKs for Node, PHP and Python and the WordPress plugin ship with this server.</p>' }) +
+      '</div></div></section>';
+    wireCopy(main);
+    $$('[data-lang]').forEach(function (t) { t.addEventListener('click', function () { state.apiLang = t.dataset.lang; VIEWS.api(); }); });
+  };
+
+  // ================= Integrations =================
+  // Plugin-style setup per platform. Monogram tiles, not brand logos.
+  var PLATFORMS = [
+    { id: 'shopify', name: 'Shopify', mono: 'Sh', tone: '#3b6f1f', cat: 'Online stores', type: 'Connector', blurb: 'Code step on the register form, plus server-side customer tagging' },
+    { id: 'woocommerce', name: 'WooCommerce', mono: 'Wo', tone: '#6b3fa0', cat: 'Online stores', type: 'Plugin', blurb: 'Plugin for My Account and WordPress sign-up' },
+    { id: 'bigcommerce', name: 'BigCommerce', mono: 'Bc', tone: '#1c2b4a', cat: 'Online stores', type: 'Embed', blurb: 'Widget on the create account page' },
+    { id: 'wordpress', name: 'WordPress', mono: 'Wp', tone: '#1d6a8c', cat: 'Website builders', type: 'Plugin', blurb: 'Same plugin, for wp-login.php registration' },
+    { id: 'elementor', name: 'Elementor', mono: 'El', tone: '#92003b', cat: 'Website builders', type: 'Embed', blurb: 'HTML widget block on any page' },
+    { id: 'webflow', name: 'Webflow', mono: 'Wf', tone: '#0b57c9', cat: 'Website builders', type: 'Embed', blurb: 'Embed element next to any form' },
+    { id: 'wix', name: 'Wix', mono: 'Wx', tone: '#0c0c0c', cat: 'Website builders', type: 'Embed', blurb: 'Embed code element' },
+    { id: 'squarespace', name: 'Squarespace', mono: 'Sq', tone: '#2b2b2b', cat: 'Website builders', type: 'Embed', blurb: 'Code block on any page' },
+    { id: 'framer', name: 'Framer', mono: 'Fr', tone: '#0048d9', cat: 'Website builders', type: 'Embed', blurb: 'Embed component with HTML' },
+    { id: 'mcp', name: 'MCP server', mono: 'AI', tone: '#4f46e5', cat: 'AI and API', type: 'MCP', blurb: 'Let Claude, Cursor or any MCP client send and check codes' },
+    { id: 'openapi', name: 'REST API and OpenAPI', mono: '{}', tone: '#0f6b64', cat: 'AI and API', type: 'API', blurb: 'OpenAPI 3.1 spec for Postman, Insomnia and code generators' },
+    { id: 'slack', name: 'Slack', mono: 'Sl', tone: '#4a154b', cat: 'Team alerts', type: 'Alert', blurb: 'Post each verified user to a channel' },
+    { id: 'discord', name: 'Discord', mono: 'Dc', tone: '#4450c8', cat: 'Team alerts', type: 'Alert', blurb: 'Channel webhook message per verification' },
+    { id: 'telegram', name: 'Telegram', mono: 'Tg', tone: '#1b6c9a', cat: 'Team alerts', type: 'Alert', blurb: 'Bot message to a chat or channel' },
+    { id: 'zapier', name: 'Zapier', mono: 'Za', tone: '#c2410c', cat: 'Automation', type: 'Webhook', blurb: 'Send every verified user to 6,000+ apps' },
+    { id: 'make', name: 'Make', mono: 'Mk', tone: '#6d00cc', cat: 'Automation', type: 'Webhook', blurb: 'Custom webhook scenario' },
+    { id: 'n8n', name: 'n8n', mono: 'n8', tone: '#be2a52', cat: 'Automation', type: 'Webhook', blurb: 'Webhook node with signature check' },
+    { id: 'nextjs', name: 'Next.js', mono: 'Nx', tone: '#111111', cat: 'Code', type: 'SDK', blurb: 'Route handlers with the Node SDK' },
+    { id: 'laravel', name: 'Laravel', mono: 'Lv', tone: '#c4251f', cat: 'Code', type: 'SDK', blurb: 'Controller with the PHP SDK' },
+    { id: 'django', name: 'Django', mono: 'Dj', tone: '#0c4b33', cat: 'Code', type: 'SDK', blurb: 'View with the Python SDK' },
+    { id: 'mobile', name: 'iOS, Android, Flutter, React Native', mono: 'Mo', tone: '#334155', cat: 'Code', type: 'API', blurb: 'Your app calls your backend, your backend calls berthpass' }
+  ];
+  function intApp() { return state.apps.filter(function (a) { return a.id === state.intApp; })[0] || state.apps[0]; }
+  function embedCode(a, extra) {
+    return '<div data-berthpass data-public-key="' + a.public_key + '"' + (extra || '') + '></div>\n<script src="' + state.me.publicUrl + '/widget.js" async><\/script>';
+  }
+  function steps(list) { return '<ol class="howto" style="margin-bottom:20px">' + list.map(function (t, i) { return '<li><span class="n">' + (i + 1) + '</span><span>' + t + '</span></li>'; }).join('') + '</ol>'; }
+  function originNote(list) { return '<div class="notice info" style="margin-top:16px"><span class="ichip">' + I('globe') + '</span><div><strong>Allow the page origin</strong><div class="soft" style="margin-top:2px;line-height:20px">Add ' + list + ' under App and access, Widget origins. Origins the widget was refused on also show at the top of this page with an Allow button.</div></div></div>'; }
+  function platformBody(pf, a) {
+    var b = state.me.publicUrl, pk = a.public_key;
+    var hook = 'Every verified user arrives as a <code>verification.verified</code> event with email or phone, ref and metadata.';
+    switch (pf.id) {
+      case 'shopify':
+        var liquid = '{%- unless customer -%}\n' + embedCode(a, '\n  data-channels="email"\n  data-title="Confirm your email"\n  data-target-form=\'form:has(input[name="form_type"][value="create_customer"])\'\n  data-gate-form="true"\n  data-fill-field=\'input[name="customer[email]"]\'\n  data-consent="false"') + '\n{%- endunless -%}';
+        return '<h3 class="sub-h">1. Add the code step to the register page</h3>' + steps(['In Shopify admin open Online Store, Themes, Customize.', 'Switch to the <b>Create account</b> (customers/register) template. Classic customer accounts only; new customer accounts already verify email with Shopify\'s own code.', 'Add a <b>Custom Liquid</b> block above the form and paste the code below.']) +
+          codeBlock(liquid, 'pf-code') + '<p class="help" style="margin-top:8px">Or download <a href="/downloads/berthpass-register.liquid">berthpass-register.liquid</a> and fill in your keys.</p>' + originNote('<code>https://your-store.myshopify.com</code> and your own domain') +
+          '<hr class="divider"><h3 class="sub-h">2. Tag every new customer on the server</h3>' + steps(['In Shopify admin open Settings, Apps and sales channels, Develop apps, and create an app named berthpass.', 'Give it the Admin API scopes <code>read_customers</code> and <code>write_customers</code>, install it, and copy the Admin API access token (shpat_...).', 'Under Settings, Notifications, Webhooks, create a <b>Customer creation</b> webhook in JSON to the URL below, then copy the signing secret shown there.', 'Paste both here and turn the connector on. New customers get the tag <code>berthpass-verified</code> or <code>berthpass-unverified</code>.']) +
+          '<div id="shopify-form"><p class="muted">Loading</p></div>';
+      case 'woocommerce':
+      case 'wordpress':
+        return '<div class="row" style="margin-bottom:20px"><a class="btn btn-primary" href="/downloads/berthpass-woocommerce.zip" download>' + I('save') + 'Download the plugin</a><span class="muted">berthpass-woocommerce.zip, works with or without WooCommerce</span></div>' +
+          steps(['In WordPress open Plugins, Add New, Upload Plugin, and upload the zip. Activate it.', 'Open <b>WooCommerce, OTP Verification</b> (or Settings, OTP Verification without WooCommerce).', 'Paste this server URL and the app\'s secret key. Keys are under Apps, Keys, and are shown once when you roll them.', 'Turn on Email OTP verification and pick the forms: WooCommerce My Account registration and the WordPress sign-up page.', 'OTP length, expiry, resend cooldown, attempts and lockout can be changed from the plugin. They save to this app.']) +
+          '<div class="keyline"><div class="keybox">' + esc(b) + '</div><button class="btn" style="height:44px" data-copy="' + esc(b) + '">' + I('copy') + 'Copy URL</button></div>' +
+          '<p class="help" style="margin-top:12px">Prefer wp-config.php? Add <code>define(\'BERTHPASS_URL\', \'' + esc(b) + '\');</code> and <code>define(\'BERTHPASS_SECRET_KEY\', \'sk_...\');</code></p>';
+      case 'bigcommerce':
+        return steps(['In BigCommerce open Storefront, Script Manager, Create a Script.', 'Location: Footer. Pages: Store pages. Script type: Script. Paste the code below.', 'The widget appears above the create account form and locks the email field once it is confirmed.']) +
+          codeBlock('<script>\n  (function () {\n    if (!/\\/login\\.php\\?action=create_account/.test(location.href)) return;\n    var form = document.querySelector(\'form[action*="create_account"]\');\n    if (!form) return;\n    var box = document.createElement(\'div\');\n    box.setAttribute(\'data-berthpass\', \'\');\n    box.setAttribute(\'data-public-key\', \'' + pk + '\');\n    box.setAttribute(\'data-channels\', \'email\');\n    box.setAttribute(\'data-target-form\', \'form[action*="create_account"]\');\n    box.setAttribute(\'data-gate-form\', \'true\');\n    box.setAttribute(\'data-fill-field\', \'input[type="email"]\');\n    form.parentNode.insertBefore(box, form);\n    var s = document.createElement(\'script\'); s.src = \'' + b + '/widget.js\'; document.body.appendChild(s);\n  })();\n<\/script>', 'pf-code') + originNote('your store domain');
+      case 'elementor':
+        return steps(['Edit the page with Elementor and drag an <b>HTML</b> widget where the verification should show.', 'Paste the code below. To gate an Elementor form, give the form a CSS ID such as <code>signup</code>.', 'The verified email or number lands in hidden fields berthpass_identity and berthpass_token on that form.']) +
+          codeBlock(embedCode(a, '\n  data-target-form="#signup form"\n  data-gate-form="true"'), 'pf-code') + originNote('your site domain');
+      case 'webflow':
+        return steps(['In the Designer add an <b>Embed</b> element above your form (needs a paid site plan).', 'Paste the code below and give your form block the ID <code>signup</code>.', 'Publish. The verified contact is added to the form submission as hidden fields.']) +
+          codeBlock(embedCode(a, '\n  data-target-form="#signup"\n  data-gate-form="true"'), 'pf-code') + originNote('<code>https://your-site.webflow.io</code> and your custom domain');
+      case 'wix':
+        return steps(['In the Wix Editor click Add, Embed Code, Embed HTML.', 'Choose <b>Code</b>, paste the code below and resize the box to about 420 by 520.', 'Publish and open the page once. Wix runs embeds on its own filesusr.com address, which then appears at the top of this page with an Allow button.']) +
+          codeBlock(embedCode(a, ' data-redirect-token="false"'), 'pf-code') + originNote('the <code>filesusr.com</code> address Wix gives your site (use Allow), or a prefixed pattern such as <code>https://yourname-*.filesusr.com</code>') +
+          '<p class="help" style="margin-top:12px">' + hook + ' Use the app webhook or Zapier to pass verified users into Wix contacts.</p>';
+      case 'squarespace':
+        return steps(['Edit the page, add a <b>Code</b> block (Core plan or higher for scripts) and set it to HTML.', 'Paste the code below and save.', 'Use the app webhook to send verified contacts to your list, or set a redirect with data-redirect="/thank-you".']) +
+          codeBlock(embedCode(a, '\n  data-redirect="/thank-you"'), 'pf-code') + originNote('your Squarespace and custom domains');
+      case 'framer':
+        return steps(['Insert an <b>Embed</b> component and set it to HTML.', 'Paste the code below and give it a height of about 520.', 'Publish and allow the origin the page runs on.']) +
+          codeBlock(embedCode(a), 'pf-code') + originNote('your <code>.framer.website</code> domain and your custom domain');
+      case 'zapier':
+      case 'make':
+      case 'n8n':
+        var what = { zapier: ['Webhooks by Zapier', 'Catch Hook'], make: ['Webhooks', 'Custom webhook'], n8n: ['Webhook', 'POST trigger'] }[pf.id];
+        return steps(['Create a new ' + (pf.id === 'zapier' ? 'Zap' : pf.id === 'make' ? 'scenario' : 'workflow') + ' that starts with <b>' + what[0] + '</b>, ' + what[1] + ', and copy its URL.', 'Open Apps, ' + esc(a.name) + ', Webhook, paste the URL and save.', 'Verify one user from the demo page so the trigger sees a sample.', 'Map <code>data.verification.to</code>, <code>channel</code>, <code>ref</code> and <code>metadata</code> into your CRM, sheet or email tool.']) +
+          '<p class="soft" style="line-height:22px">' + hook + (pf.id === 'n8n' ? ' In n8n you can check the <code>X-Berthpass-Signature</code> header with a Crypto node and the signing secret.' : ' Each event is signed; check the signature in your own backend if the data feeds anything sensitive.') + '</p>' +
+          '<button class="btn" style="margin-top:12px" data-goto-app="webhook">' + I('hook') + 'Open the webhook settings</button>';
+      case 'mcp':
+        var mcp = b + '/mcp';
+        return '<p class="soft" style="margin:0 0 16px;line-height:22px">berthpass speaks the Model Context Protocol over HTTP. An agent connected with this app\'s secret key can send and check codes, list recent verifications and change OTP rules for <b>' + esc(a.name) + '</b> only.</p>' +
+          '<div class="field" style="margin-bottom:16px"><span class="label">Server URL</span><div class="keyline"><div class="keybox">' + esc(mcp) + '</div><button class="btn" style="height:44px" data-copy="' + esc(mcp) + '">' + I('copy') + 'Copy</button></div></div>' +
+          '<h3 class="sub-h">Claude Code</h3>' + codeBlock('claude mcp add --transport http berthpass ' + mcp + ' \\\n  --header "Authorization: Bearer $BERTHPASS_SECRET_KEY"', 'mcp-cc') +
+          '<h3 class="sub-h" style="margin-top:20px">Cursor, VS Code and other clients (mcp.json)</h3>' + codeBlock(JSON.stringify({ mcpServers: { berthpass: { url: mcp, headers: { Authorization: 'Bearer sk_...' } } } }, null, 2), 'mcp-json') +
+          '<h3 class="sub-h" style="margin-top:20px">Claude Desktop (through mcp-remote)</h3>' + codeBlock(JSON.stringify({ mcpServers: { berthpass: { command: 'npx', args: ['-y', 'mcp-remote', mcp, '--header', 'Authorization:${BERTHPASS_AUTH}'], env: { BERTHPASS_AUTH: 'Bearer sk_...' } } } }, null, 2), 'mcp-desktop') +
+          '<p class="help" style="margin-top:12px">Tools: send_verification, check_verification, get_verification, resend_verification, cancel_verification, list_verifications, get_app, update_otp_rules. Requests with a browser Origin header are refused, so web pages cannot reach it.</p>';
+      case 'openapi':
+        return '<div class="row" style="margin-bottom:20px"><a class="btn btn-primary" href="/openapi.json" download="berthpass-openapi.json">' + I('save') + 'Download openapi.json</a><button class="btn" data-copy="' + esc(b + '/openapi.json') + '">' + I('copy') + 'Copy spec URL</button></div>' +
+          steps(['Postman: Import, Link, paste the spec URL. Set the collection auth to Bearer token with your secret key.', 'Insomnia, Bruno and Hoppscotch import the same file.', 'Generate a typed client with openapi-generator or openapi-typescript for any language not covered by the SDKs.', 'The full reference with examples is on the API docs page.']) +
+          '<button class="btn" data-go-view="api">' + I('code') + 'Open API docs</button>';
+      case 'slack':
+      case 'discord':
+      case 'telegram':
+        var guide = {
+          slack: ['Create a Slack app at api.slack.com/apps, turn on Incoming Webhooks and add one to your channel.', 'Paste the webhook URL below and save.'],
+          discord: ['In Discord open Server Settings, Integrations, Webhooks, New Webhook, pick the channel and copy its URL.', 'Paste it below and save.'],
+          telegram: ['Message @BotFather, send /newbot and copy the token.', 'Add the bot to your group or channel, then paste the token and the chat id (for example -1001234567890 or @yourchannel).']
+        }[pf.id];
+        return steps(guide.concat(['Each verified user posts one line: who, which channel and your ref. Codes are never included.'])) + '<div id="notify-form"><p class="muted">Loading</p></div>';
+      case 'nextjs':
+        return steps(['Copy <code>sdk/node/berthpass.mjs</code> into your project and set BERTHPASS_SECRET_KEY in the server environment.', 'Add two route handlers: one sends the code, one checks it.']) +
+          codeBlock("// app/api/otp/send/route.js\nimport { Berthpass } from '@/lib/berthpass.mjs';\nconst berthpass = new Berthpass({ baseUrl: '" + b + "', secretKey: process.env.BERTHPASS_SECRET_KEY });\n\nexport async function POST(req) {\n  const { email } = await req.json();\n  const v = await berthpass.send({ channel: 'email', to: email, ip: req.headers.get('x-forwarded-for') });\n  return Response.json({ id: v.id });\n}\n\n// app/api/otp/check/route.js\nexport async function POST(req) {\n  const { id, code } = await req.json();\n  const r = await berthpass.check({ id, code });\n  return Response.json({ valid: r.valid, reason: r.reason });\n}", 'pf-code');
+      case 'laravel':
+        return steps(['Copy <code>sdk/php/Berthpass.php</code> into app/Support and add BERTHPASS_URL and BERTHPASS_SECRET_KEY to .env.', 'Use it in a controller.']) +
+          codeBlock("$berthpass = new Berthpass(env('BERTHPASS_URL', '" + b + "'), env('BERTHPASS_SECRET_KEY'));\n\n// send\n$v = $berthpass->send(['channel' => 'email', 'to' => $request->email, 'ip' => $request->ip()]);\nsession(['otp_id' => $v['id']]);\n\n// check\n$r = $berthpass->check(['id' => session('otp_id'), 'code' => $request->code]);\nif (! $r['valid']) {\n    return back()->withErrors(['code' => $r['message'] ?? 'That code is not right.']);\n}", 'pf-code');
+      case 'django':
+        return steps(['Copy <code>sdk/python/berthpass.py</code> into your project and set BERTHPASS_SECRET_KEY.', 'Call it from your views.']) +
+          codeBlock("from berthpass import Berthpass\nberthpass = Berthpass('" + b + "', os.environ['BERTHPASS_SECRET_KEY'])\n\ndef send_code(request):\n    v = berthpass.send('email', to=request.POST['email'], ip=request.META.get('REMOTE_ADDR'))\n    request.session['otp_id'] = v['id']\n    return JsonResponse({'ok': True})\n\ndef check_code(request):\n    r = berthpass.check(request.POST['code'], id=request.session['otp_id'])\n    return JsonResponse({'valid': r['valid']})", 'pf-code');
+      case 'mobile':
+        return '<div class="notice" style="margin-bottom:20px"><span class="ichip warn">' + I('phone') + '</span><div><strong>Keep the secret key off the phone</strong><div class="soft" style="margin-top:2px;line-height:20px">Anything inside an app build can be extracted. The app calls your backend; your backend calls berthpass with the secret key.</div></div></div>' +
+          steps(['Add two endpoints to your backend, for example with the Node, PHP or Python SDK: <code>POST /otp/send</code> and <code>POST /otp/check</code>.', 'From the app, call them with the user\'s email or number and the code.', 'On iOS set the code field\'s textContentType to oneTimeCode; on Android use the SMS User Consent API to fill SMS codes.', 'For WhatsApp inbound, open the <code>link</code> the API returns so the user sends the code from WhatsApp in one tap.']) +
+          codeBlock("// React Native / Expo\nconst start = await fetch(API + '/otp/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }).then(r => r.json());\nconst check = await fetch(API + '/otp/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: start.id, code }) }).then(r => r.json());\nif (check.valid) navigation.navigate('Home');", 'pf-code');
+    }
+    return '';
+  }
+  VIEWS.integrations = function () {
+    var a = intApp();
+    if (!a) { main.innerHTML = '<section>' + head('Integrations', 'Create an app first') + '</section>'; return; }
+    state.intApp = a.id;
+    var cats = ['Online stores', 'Website builders', 'AI and API', 'Team alerts', 'Automation', 'Code'];
+    main.innerHTML = '<section>' + head('Integrations', 'Plugin-style setup for the platforms your sites and apps run on', '<select class="input" id="int-app" aria-label="App">' + state.apps.map(function (x) { return '<option value="' + x.id + '"' + (x.id === a.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>') +
+      '<div id="blocked"></div>' +
+      cats.map(function (c) {
+        return '<h2 class="cat-h">' + c + '</h2><div class="pf-grid">' + PLATFORMS.filter(function (pf) { return pf.cat === c; }).map(function (pf) {
+          return '<button class="panel pf-card" data-pf="' + pf.id + '"><span class="pf-mono" style="background:' + pf.tone + '">' + pf.mono + '</span><span class="pf-text"><b>' + esc(pf.name) + '</b><small>' + esc(pf.blurb) + '</small></span><span class="pill plain">' + pf.type + '</span></button>';
+        }).join('') + '</div>';
+      }).join('') + '</section>';
+    $('#int-app').addEventListener('change', function (e) { state.intApp = e.target.value; VIEWS.integrations(); });
+    $$('[data-pf]').forEach(function (b) { b.addEventListener('click', function () { openPlatform(b.dataset.pf); }); });
+    api('GET', '/api/admin/apps/' + a.id + '/integrations').then(function (r) {
+      state.intData = r;
+      var on = { shopify: r.shopify.enabled, slack: !!r.notify.slack, discord: !!r.notify.discord, telegram: !!r.notify.telegram };
+      Object.keys(on).forEach(function (k) { if (on[k]) $$('[data-pf="' + k + '"] .pill').forEach(function (p) { p.className = 'pill pill-ok'; p.textContent = 'Connected'; }); });
+      if (!r.blockedOrigins.length) return;
+      $('#blocked').innerHTML = '<div style="margin-bottom:24px">' + panel({ icon: 'globe', tone: 'warn', title: 'Widget refused on these sites', desc: 'Someone loaded ' + esc(a.name) + '\'s widget from an origin that is not allowed yet. Allow the ones that are yours.', raw: true,
+        body: '<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table><tbody>' + r.blockedOrigins.map(function (o, i) { return '<tr><td class="mono">' + esc(o.origin) + '</td><td class="muted">' + o.count + ' time' + (o.count === 1 ? '' : 's') + ', ' + ago(o.last) + '</td><td class="num"><button class="btn btn-sm" data-allow="' + i + '">' + I('check') + 'Allow</button></td></tr>'; }).join('') + '</tbody></table></div>' }) + '</div>';
+      $$('[data-allow]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var o = r.blockedOrigins[+btn.dataset.allow].origin;
+          var list = a.origins.split(',').filter(Boolean).concat([o]).join(',');
+          state.app = a.id;
+          saveApp({ origins: list }, o + ' allowed').then(function () { VIEWS.integrations(); });
+        });
+      });
+    }).catch(fail);
+  };
+  function openPlatform(id) {
+    var pf = PLATFORMS.filter(function (x) { return x.id === id; })[0], a = intApp();
+    modal({
+      title: pf.name, wide: true,
+      body: '<div class="row" style="margin:-8px 0 20px"><span class="pf-mono sm" style="background:' + pf.tone + '">' + pf.mono + '</span><span class="soft">' + esc(pf.blurb) + '. Using <b>' + esc(a.name) + '</b>, public key <code>' + esc(a.public_key) + '</code></span></div>' + platformBody(pf, a),
+      wire: function (root) {
+        $$('[data-goto-app]', root).forEach(function (b) { b.addEventListener('click', function () { $('#modal-root').innerHTML = ''; go('apps/' + a.id + '/' + b.dataset.gotoApp); }); });
+        if (id === 'shopify') shopifyForm(root, a);
+        if (id === 'slack' || id === 'discord' || id === 'telegram') notifyForm(root, a, id);
+        $$('[data-go-view]', root).forEach(function (b) { b.addEventListener('click', function () { $('#modal-root').innerHTML = ''; go(b.dataset.goView); }); });
+      },
+      actions: [{ label: 'Done', kind: 'btn-primary', value: true }]
+    });
+  }
+  function notifyForm(root, a, which) {
+    var box = $('#notify-form', root);
+    api('GET', '/api/admin/apps/' + a.id + '/integrations').then(function (r) {
+      var n = r.notify, saved = which === 'telegram' ? (n.telegram ? n.telegram.token : '') : n[which];
+      var fields = which === 'telegram'
+        ? '<div class="g2">' + field({ id: 'nt-token', label: 'Bot token', type: 'password', mono: true, placeholder: saved ? 'Saved, ending ' + saved.slice(-4) : '123456789:AA...', attrs: ' autocomplete="off"' }) + field({ id: 'nt-chat', label: 'Chat id', mono: true, value: n.telegram ? n.telegram.chat : '', placeholder: '-1001234567890' }) + '</div>'
+        : field({ id: 'nt-url', label: (which === 'slack' ? 'Slack' : 'Discord') + ' webhook URL', type: 'password', mono: true, placeholder: saved ? 'Saved, ending ' + saved.slice(-4) : (which === 'slack' ? 'https://hooks.slack.com/services/...' : 'https://discord.com/api/webhooks/...'), attrs: ' autocomplete="off"' });
+      box.innerHTML = fields + '<p class="help" style="margin-top:10px">' + (n.last ? (n.last.ok ? 'Last alert sent ' + ago(n.last.at) : 'Last alert failed: ' + esc(n.last.error)) : 'No alerts sent yet') + '</p>' +
+        '<div class="row" style="justify-content:flex-end;margin-top:16px">' + (saved ? '<button class="btn btn-ghost btn-danger" id="nt-off">Disconnect</button>' : '') + '<button class="btn btn-primary" id="nt-save">' + I('save') + 'Save</button></div>';
+      var send = function (body, msg) { api('PATCH', '/api/admin/apps/' + a.id + '/integrations/notify', body).then(function () { toast(msg); notifyForm(root, a, which); }).catch(function (e) { $('#m-err', root).textContent = e.message; }); };
+      $('#nt-save', box).addEventListener('click', function () {
+        var body = {};
+        if (which === 'telegram') { if ($('#nt-token', box).value) body.telegramToken = $('#nt-token', box).value.trim(); body.telegramChat = $('#nt-chat', box).value.trim(); }
+        else { if (!$('#nt-url', box).value) return; body[which] = $('#nt-url', box).value.trim(); }
+        send(body, 'Alerts connected');
+      });
+      if ($('#nt-off', box)) $('#nt-off', box).addEventListener('click', function () { var body = {}; if (which === 'telegram') body.telegramToken = ''; else body[which] = ''; send(body, 'Disconnected'); });
+    }).catch(fail);
+  }
+  function shopifyForm(root, a) {
+    var box = $('#shopify-form', root);
+    api('GET', '/api/admin/apps/' + a.id + '/integrations').then(function (r) {
+      var s = r.shopify;
+      box.innerHTML = '<div class="field" style="margin-bottom:16px"><span class="label">Webhook URL for Shopify</span><div class="keyline"><div class="keybox">' + esc(s.webhookUrl) + '</div><button class="btn" style="height:44px" data-copy="' + esc(s.webhookUrl) + '">' + I('copy') + 'Copy</button></div></div>' +
+        '<div class="g2">' + field({ id: 'sh-shop', label: 'Store address', value: s.shop, placeholder: 'your-store.myshopify.com' }) +
+        field({ id: 'sh-token', label: 'Admin API access token', type: 'password', placeholder: s.tokenHint ? 'Saved, ending ' + s.tokenHint.slice(-4) : 'shpat_...', mono: true, attrs: ' autocomplete="off"' }) +
+        field({ id: 'sh-secret', label: 'Webhook signing secret', type: 'password', placeholder: s.secretHint ? 'Saved, ending ' + s.secretHint.slice(-4) : 'From Settings, Notifications, Webhooks', mono: true, attrs: ' autocomplete="off"' }) +
+        field({ id: 'sh-window', label: 'Match window', type: 'number', value: s.windowHours, suffix: 'hours', attrs: ' min="1" max="168"', help: 'How long before sign-up a verification still counts.' }) +
+        field({ id: 'sh-tv', label: 'Tag for verified', value: s.tagVerified }) + field({ id: 'sh-tu', label: 'Tag for unverified', value: s.tagUnverified }) + '</div>' +
+        '<div class="toggle-row" style="margin-top:20px"><div><h3 style="font-size:15px">Tag new customers</h3><p class="help">' + (s.last ? (s.last.ok ? 'Last: tagged ' + esc(s.last.email || 'a customer') + ' as ' + esc(s.last.tag) + ', ' + ago(s.last.at) : 'Last attempt failed: ' + esc(s.last.error)) : 'Nothing received yet') + '</p></div><span class="row" style="gap:12px;flex-wrap:nowrap">' + sw('sh-on', s.enabled, 'Tag new customers') + '</span></div>' +
+        '<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-primary" id="sh-save">' + I('save') + 'Save connector</button></div>';
+      wireCopy(box);
+      $('#sh-save', box).addEventListener('click', function () {
+        var body = { shop: $('#sh-shop', box).value, windowHours: +$('#sh-window', box).value, tagVerified: $('#sh-tv', box).value, tagUnverified: $('#sh-tu', box).value, enabled: $('#sh-on', box).checked };
+        if ($('#sh-token', box).value) body.token = $('#sh-token', box).value.trim();
+        if ($('#sh-secret', box).value) body.secret = $('#sh-secret', box).value.trim();
+        api('PATCH', '/api/admin/apps/' + a.id + '/integrations/shopify', body).then(function () { toast('Shopify connector saved'); shopifyForm(root, a); }).catch(function (e) { $('#m-err', root).textContent = e.message; });
+      });
+    }).catch(fail);
+  }
+
+  // ================= Channels =================
+  VIEWS.channels = function () {
+    main.innerHTML = '<section>' + head('Channels', 'How codes reach your users. Set in the server environment.') + '<div id="dry"></div><div class="g3" id="channels"></div></section>';
+    api('GET', '/api/admin/channels').then(function (c) {
+      if (c.dryRun) $('#dry').innerHTML = '<div class="notice" style="margin-bottom:20px"><span class="ichip warn">' + I('info') + '</span><div style="min-width:0"><strong>Dry run is on</strong> <span class="soft">Nothing is sent. Codes show here and in the server log. Set DRY_RUN=false once your channels are set up.</span><div class="outbox">' +
+        (c.outbox.length ? c.outbox.slice(0, 8).map(function (o) { return esc(o.at.slice(11, 19) + '  ' + o.channel + ' → ' + o.to + '  ' + o.text.replace(/\n+/g, ' ').slice(0, 140)); }).join('<br>') : 'No messages yet') + '</div></div></div>';
+      var st = c.status;
+      var rows = {
+        email: [['Delivery', 'Your SMTP mailbox'], ['Variables', '<code>SMTP_HOST</code> <code>SMTP_USER</code> <code>SMTP_PASS</code> <code>EMAIL_FROM</code>']],
+        whatsapp: st.whatsapp.mode === 'template' ? [['Delivery', 'Authentication template'], ['Variables', '<code>WA_PHONE_NUMBER_ID</code> <code>WA_ACCESS_TOKEN</code>']] : [['Meta webhook', '<code>' + esc(c.webhooks.whatsapp) + '</code>'], ['Variables', '<code>WA_BUSINESS_NUMBER</code> <code>WA_VERIFY_TOKEN</code> <code>WA_APP_SECRET</code>']],
+        sms: st.sms.mode === 'inbound' ? [['Gateway webhook', '<code>' + esc(c.webhooks.sms) + '</code>'], ['Variables', '<code>SMS_INBOUND_NUMBER</code> <code>SMS_WEBHOOK_SECRET</code>']] : [['Delivery', st.sms.mode === 'http' ? 'Your HTTP relay' : 'Android phone gateway'], ['Countries', '+' + c.smsAllowedCountries.join(', +')], ['Variables', '<code>SMS_GATEWAY_URL</code> <code>SMS_GATEWAY_USER</code>']]
+      };
+      $('#channels').innerHTML = ['email', 'whatsapp', 'sms'].map(function (k) {
+        var s = st[k];
+        var pill = s.mode === 'off' ? '<span class="pill">Off</span>' : s.configured ? '<span class="pill pill-ok">Ready</span>' : s.ready ? '<span class="pill pill-warn">Dry run</span>' : '<span class="pill pill-bad">Not set up</span>';
+        var canTest = s.mode !== 'off' && s.mode !== 'inbound';
+        return '<div class="panel" style="display:flex;flex-direction:column"><div class="panel-head">' + chDot(k, 'ichip') + '<div><h2>' + CH[k] + '</h2><p>' + esc(s.mode) + ' mode</p></div><div class="end">' + pill + '</div></div>' +
+          '<div class="panel-body" style="flex:1"><p class="soft" style="margin:0 0 16px;line-height:21px">' + esc(s.cost) + '</p><dl class="kv" style="grid-template-columns:110px minmax(0,1fr)">' + rows[k].map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl></div>' +
+          (canTest ? '<form class="panel-foot" data-test="' + k + '" style="flex-wrap:nowrap"><input class="input" name="to" placeholder="' + (k === 'email' ? 'you@example.com' : '+971 50 123 4567') + '" aria-label="Send a test to"><button class="btn" style="height:44px">Test</button></form>' : '') + '</div>';
+      }).join('');
+      $$('[data-test]').forEach(function (f) {
+        f.addEventListener('submit', function (e) { e.preventDefault(); api('POST', '/api/admin/test', { channel: f.dataset.test, to: f.elements.namedItem('to').value }).then(function (r) { toast('Sent to ' + r.sent); if (c.dryRun) VIEWS.channels(); }).catch(fail); });
+      });
+    }).catch(fail);
+  };
+
+  // ================= Branding =================
+  VIEWS.branding = function () {
+    var b = JSON.parse(JSON.stringify(state.brand));
+    main.innerHTML = '<section>' + head('Branding', 'Make this dashboard yours. Apps keep their own colours for widgets and emails.') +
+      '<div class="split">' + panel({ icon: 'brush', title: 'Dashboard brand', body: '<div class="stack">' +
+        field({ id: 'b-name', label: 'Name', value: b.name, attrs: ' maxlength="40"', help: 'Shown in the sidebar, the sign-in page and the browser tab.' }) +
+        '<div class="field"><span class="label">Accent colour</span>' + swatchPicker('bc', b.accent) + '<p class="help">Used for buttons, the active menu item and charts.</p></div>' +
+        field({ id: 'b-logo', label: 'Logo URL', value: b.logo, placeholder: 'https://yourdomain.com/mark.svg', help: 'HTTPS, square works best. Without one a shield mark is used.' }) + '</div>',
+        foot: '<button class="btn btn-ghost" id="b-reset">Reset</button><button class="btn btn-primary" id="b-save">' + I('save') + 'Save branding</button>' }) +
+      panel({ icon: 'eye', title: 'Preview', body: '<div style="background:var(--side);border-radius:12px;padding:16px;color:#fff"><span class="brand-row" id="b-pv"></span><div class="nav" style="margin-top:16px"><button aria-current="page" style="pointer-events:none">' + I('chart') + 'Overview</button><button style="pointer-events:none">' + I('shield') + 'Verifications</button></div></div><div class="row" style="margin-top:16px"><button class="btn btn-primary" style="pointer-events:none">Primary action</button><span class="pill pill-accent">Accent</span></div>' }) + '</div></section>';
+    var pv = function () {
+      setAccent(b.accent);
+      $('#b-pv').innerHTML = (/^https:\/\//.test(b.logo) ? '<img src="' + esc(b.logo) + '" alt="">' : '<span class="brand-mark">' + I('shield') + '</span>') + '<span>' + esc(b.name || 'berthpass') + '</span>';
+    };
+    var setColor = wireSwatch('bc', function (hex) { b.accent = hex; pv(); });
+    $('#b-name').addEventListener('input', function (e) { b.name = e.target.value; pv(); });
+    $('#b-logo').addEventListener('input', function (e) { b.logo = e.target.value.trim(); pv(); });
+    pv();
+    $('#b-save').addEventListener('click', function () { api('PATCH', '/api/admin/brand', b).then(function (r) { applyBrand(r); toast('Branding saved'); }).catch(fail); });
+    $('#b-reset').addEventListener('click', function () { b = { name: 'berthpass', accent: '#4f46e5', logo: '' }; $('#b-name').value = b.name; $('#b-logo').value = ''; setColor(b.accent, true); pv(); toast('Defaults loaded, save to apply'); });
+  };
+
+  // ================= Security =================
+  function device(ua) {
+    ua = ua || '';
+    var b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /curl|node|python|php/i.test(ua) ? 'Script' : 'Browser';
+    var o = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+    return o ? b + ' on ' + o : b;
+  }
+  VIEWS.security = function () {
+    main.innerHTML = '<section>' + head('Security', 'Your sign-in, two-factor, sessions and a record of changes') + '<div class="split"><div class="stack" id="sec-left"></div><div class="stack" id="sec-right"></div></div>' +
+      '<div style="margin-top:20px">' + panel({ icon: 'activity', title: 'Activity log', raw: true, body: '<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table id="audit"></table></div><div class="pager"><span id="au-count"></span><span class="row"><button class="btn btn-sm" id="au-prev">Previous</button><button class="btn btn-sm" id="au-next">Next</button></span></div>' }) + '</div></section>';
+    $('#au-prev').addEventListener('click', function () { if (state.page.audit > 1) { state.page.audit--; loadAudit(); } });
+    $('#au-next').addEventListener('click', function () { state.page.audit++; loadAudit(); });
+    api('GET', '/api/admin/security').then(function (s) {
+      $('#sec-left').innerHTML =
+        panel({ icon: 'shield', tone: s.totpEnabled ? 'ok' : 'warn', title: 'Two-factor sign-in', body: '<div class="toggle-row"><div><h3>' + (s.totpEnabled ? 'On' : 'Off') + '</h3><p>Ask for a code from an authenticator app, like 1Password, Google Authenticator or Authy, at every sign-in.</p></div>' + (s.totpEnabled ? '<button class="btn btn-danger" id="totp-off">Turn off</button>' : '<button class="btn btn-primary" id="totp-on">Set up</button>') + '</div>' }) +
+        panel({ icon: 'key', title: 'Password', body: '<div class="g2">' + field({ id: 'pw-cur', label: 'Current password', type: 'password', attrs: ' autocomplete="current-password"' }) + field({ id: 'pw-new', label: 'New password', type: 'password', attrs: ' autocomplete="new-password" minlength="12"', help: 'At least 12 characters. Other sessions are signed out.' }) + '</div>', foot: '<button class="btn btn-primary" id="pw-save">Change password</button>' });
+      $('#sec-right').innerHTML = panel({ icon: 'monitor', title: 'Sessions', end: s.sessions.length > 1 ? '<button class="btn btn-sm" id="revoke">Sign out others</button>' : '', body: '<div class="stack" style="gap:16px">' +
+        s.sessions.map(function (x) { return '<div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><div class="strong">' + esc(device(x.userAgent)) + (x.current ? ' <span class="pill pill-ok" style="margin-left:6px">This device</span>' : '') + '</div><div class="help">' + esc(x.ip || 'Unknown') + ', signed in ' + ago(x.createdAt) + '</div></div><span class="muted" style="white-space:nowrap">' + ago(x.lastSeen) + '</span></div>'; }).join('') +
+        '<p class="help">Sessions end after ' + s.idleMinutes + ' minutes idle or ' + s.sessionHours + ' hours in total.</p></div>' }) +
+        '<div class="notice info"><span class="ichip">' + I('lock') + '</span><div><strong>Protected at rest</strong><div class="soft" style="margin-top:2px;line-height:20px">API keys are stored as hashes. Signing secrets and two-factor seeds are encrypted with your APP_SECRET. Codes are never stored in plain text.</div></div></div>';
+      if ($('#revoke')) $('#revoke').addEventListener('click', function () { api('POST', '/api/admin/security/sessions/revoke').then(function (r) { toast(r.revoked + ' signed out'); VIEWS.security(); }).catch(fail); });
+      $('#pw-save').addEventListener('click', function () { api('POST', '/api/admin/security/password', { current: $('#pw-cur').value, next: $('#pw-new').value }).then(function () { toast('Password changed'); VIEWS.security(); }).catch(fail); });
+      if ($('#totp-on')) $('#totp-on').addEventListener('click', function () {
+        withPassword('Set up two-factor', 'Confirm your password to start.', function (pw) { return api('POST', '/api/admin/security/totp/setup', { password: pw }); }, 'Continue').then(function (r) {
+          if (!r) return;
+          modal({
+            title: 'Add to your authenticator',
+            body: '<p class="soft" style="margin:0 0 16px;line-height:22px">Add an account by setup key and enter this key, or open the link on your phone.</p><div class="secret-key" style="letter-spacing:.06em">' + esc(r.secret.match(/.{1,4}/g).join(' ')) + '</div>' +
+              '<p style="margin:12px 0 20px"><a href="' + esc(r.uri) + '">Open in authenticator app</a></p>' + field({ id: 'm-code', label: '6-digit code from the app', mono: true, attrs: ' inputmode="numeric" maxlength="6" autocomplete="one-time-code"' }),
+            actions: [{ label: 'Cancel', value: null, kind: 'btn-ghost' }, { label: 'Turn on', kind: 'btn-primary', run: function (root) { return api('POST', '/api/admin/security/totp/enable', { code: $('#m-code', root).value }); } }]
+          }).then(function (ok) { if (ok) { toast('Two-factor is on'); VIEWS.security(); } });
+        });
+      });
+      if ($('#totp-off')) $('#totp-off').addEventListener('click', function () {
+        modal({
+          title: 'Turn off two-factor?',
+          body: '<p class="soft" style="margin:0 0 20px">Sign-in will only need your password.</p><div class="stack" style="gap:16px">' + field({ id: 'm-pass', label: 'Password', type: 'password' }) + field({ id: 'm-code', label: 'Authenticator code', mono: true, attrs: ' inputmode="numeric" maxlength="6"' }) + '</div>',
+          actions: [{ label: 'Cancel', value: null, kind: 'btn-ghost' }, { label: 'Turn off', kind: 'btn-danger-solid', run: function (root) { return api('POST', '/api/admin/security/totp/disable', { password: $('#m-pass', root).value, code: $('#m-code', root).value }); } }]
+        }).then(function (ok) { if (ok) { toast('Two-factor is off'); VIEWS.security(); } });
+      });
+    }).catch(fail);
+    loadAudit();
+  };
+  var AUDIT = { login: 'Signed in', 'login.failed': 'Failed sign-in', 'login.failed_2fa': 'Wrong two-factor code', 'app.created': 'Created app', 'app.updated': 'Updated app', 'app.deleted': 'Deleted app', 'key.rotated': 'Rolled key', 'signing_secret.revealed': 'Revealed signing secret', 'password.changed': 'Changed password', 'password.change_failed': 'Failed password change', '2fa.enabled': 'Turned on two-factor', '2fa.disabled': 'Turned off two-factor', 'sessions.revoked': 'Signed out other sessions', 'users.exported': 'Exported users', 'user.deleted': 'Deleted user', 'channel.test': 'Sent channel test', 'email.test': 'Sent test email', 'lockout.cleared': 'Unlocked recipient', 'brand.updated': 'Updated branding', 'integration.shopify': 'Changed Shopify connector', 'integration.notify': 'Changed team alerts', 'app.updated_api': 'Changed by API', 'confirm.failed': 'Wrong password on confirm' };
+  function loadAudit() {
+    api('GET', '/api/admin/audit?page=' + state.page.audit).then(function (r) {
+      $('#au-count').textContent = fmt.format(r.total) + ' events, page ' + r.page + ' of ' + r.pages;
+      $('#au-prev').disabled = r.page <= 1; $('#au-next').disabled = r.page >= r.pages;
+      $('#audit').innerHTML = '<thead><tr><th>Event</th><th>Detail</th><th>IP</th><th>When</th></tr></thead><tbody>' + r.rows.map(function (a) {
+        var bad = /failed/.test(a.action);
+        return '<tr><td>' + (bad ? '<span class="pill pill-bad">' + esc(AUDIT[a.action] || a.action) + '</span>' : '<span class="strong">' + esc(AUDIT[a.action] || a.action) + '</span>') + '</td><td class="soft">' + esc([a.target, a.detail].filter(Boolean).join(' · ')) + '</td><td class="mono">' + esc(a.ip || '') + '</td><td class="muted" title="' + esc(when(a.at)) + '" style="white-space:nowrap">' + ago(a.at) + '</td></tr>';
+      }).join('') + '</tbody>';
+    }).catch(function () {});
+  }
+
+  // Start: brand first (works signed out), then session.
+  fetch('/api/admin/brand', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(applyBrand).catch(function () { applyBrand({ name: 'berthpass', accent: '#4f46e5', logo: '' }); }).then(function () {
+    api('GET', '/api/admin/me').then(function () { boot(); }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>

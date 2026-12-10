@@ -1,0 +1,31 @@
+=== Berthpass OTP Verification for WooCommerce ===
+Contributors: oldport
+Tags: otp, email verification, woocommerce, registration, two-step
+Requires at least: 6.0
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.2.0
+License: MIT
+
+Confirm a customer's email with a one-time code before the account is created. Uses your own berthpass server.
+
+== Description ==
+
+* Adds a code step to WooCommerce My Account registration and the WordPress sign-up page.
+* Registration is refused on the server unless this browser confirmed the exact email being registered.
+* OTP length, expiry, resend cooldown, wrong attempts, lockout and resend limit are edited here and saved to your berthpass app.
+* Email customize tab with a live preview of the verification email.
+* The secret key never reaches the browser. It can also live in wp-config.php:
+  define('BERTHPASS_URL', 'https://otp.yourdomain.com');
+  define('BERTHPASS_SECRET_KEY', 'sk_...');
+
+== Installation ==
+
+1. Upload the zip under Plugins, Add New, Upload Plugin, and activate.
+2. Open WooCommerce, OTP Verification (Settings, OTP Verification without WooCommerce).
+3. Paste your berthpass URL and the app's secret key, turn on Email OTP verification and save.
+
+== Changelog ==
+
+= 1.2.0 =
+* First release. By Old Port, https://oldport.ae

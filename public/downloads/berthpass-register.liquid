@@ -1,0 +1,24 @@
+{% comment %}
+  berthpass email verification for the Shopify customer register form (classic customer accounts).
+  Theme editor > Customer register page (template customers/register) > Add block or section > Custom Liquid > paste this.
+  Replace YOUR_BERTHPASS_URL and pk_YOUR_PUBLIC_KEY with the values from your berthpass dashboard (Integrations > Shopify),
+  and add https://YOUR-STORE.myshopify.com plus your own domain to the app's widget origins.
+  The form cannot be submitted until the email is confirmed, and the confirmed address is locked into the email field.
+  The customers/create webhook then tags every new customer berthpass-verified or berthpass-unverified on the server side.
+{% endcomment %}
+{%- unless customer -%}
+  <div class="berthpass-shopify" style="max-width:420px;margin:0 auto 24px;">
+    <div
+      data-berthpass
+      data-public-key="pk_YOUR_PUBLIC_KEY"
+      data-channels="email"
+      data-title="Confirm your email"
+      data-subtitle="We will send a one-time code before we create your account"
+      data-target-form='form:has(input[name="form_type"][value="create_customer"])'
+      data-gate-form="true"
+      data-fill-field='input[name="customer[email]"]'
+      data-consent="false"
+    ></div>
+  </div>
+  <script src="YOUR_BERTHPASS_URL/widget.js" async></script>
+{%- endunless -%}
