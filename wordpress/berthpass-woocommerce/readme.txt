@@ -4,7 +4,7 @@ Tags: otp, email verification, woocommerce, registration, two-step
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: MIT
 
 Confirm a customer's email with a one-time code before the account is created. Uses your own berthpass server.
@@ -26,6 +26,9 @@ Confirm a customer's email with a one-time code before the account is created. U
 3. Paste your berthpass URL and the app's secret key, turn on Email OTP verification and save.
 
 == Changelog ==
+
+= 1.2.1 =
+* Version aligned with berthpass 1.2.1. No plugin changes.
 
 = 1.2.0 =
 * First release. By Old Port, https://oldport.ae

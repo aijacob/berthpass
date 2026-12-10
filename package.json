@@ -1,6 +1,6 @@
 {
   "name": "berthpass",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Self-hosted OTP verification by email, WhatsApp and SMS: REST API, SDKs, widget, WordPress and Shopify integrations, MCP server and a deployment audit.",
   "type": "module",
   "main": "src/server.js",

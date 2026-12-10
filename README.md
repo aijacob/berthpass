@@ -247,7 +247,7 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: aijacob/berthpass@v1.2.0
+      - uses: aijacob/berthpass@v1.2.1
         with:
           url: https://otp.yourdomain.com
           public-key: ${{ vars.BERTHPASS_PUBLIC_KEY }}

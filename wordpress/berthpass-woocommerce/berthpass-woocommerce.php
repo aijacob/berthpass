@@ -3,7 +3,7 @@
  * Plugin Name:       Berthpass OTP Verification for WooCommerce
  * Plugin URI:        https://github.com/aijacob/berthpass
  * Description:       Confirms a customer's email with a one-time code before the account is created. Works with WooCommerce and the standard WordPress sign-up form, using your own berthpass server.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Old Port
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('BERTHPASS_WC_VERSION', '1.2.0');
+define('BERTHPASS_WC_VERSION', '1.2.1');
 define('BERTHPASS_WC_FILE', __FILE__);
 define('BERTHPASS_WC_DIR', plugin_dir_path(__FILE__));
 define('BERTHPASS_WC_URL', plugin_dir_url(__FILE__));

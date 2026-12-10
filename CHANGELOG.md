@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1
 
 - Dashboard dialogs open at the top, keep keyboard focus inside and return it to the button that opened them.
 - Integration dialogs no longer scroll sideways on phones.

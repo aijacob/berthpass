@@ -5,7 +5,7 @@ import { startVerification, checkCode, requestStatus, resendCode, cancelRequest 
 import * as admin from './admin.js';
 
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const INFO = { name: 'berthpass', title: 'berthpass OTP verification', version: '1.2.0' };
+const INFO = { name: 'berthpass', title: 'berthpass OTP verification', version: '1.2.1' };
 
 const str = (description, extra = {}) => ({ type: 'string', description, ...extra });
 const TOOLS = [

@@ -1,4 +1,4 @@
-/*! berthpass widget v1.2.0 | MIT | Vanilla JS, no dependencies, safe to paste into an Elementor HTML block.
+/*! berthpass widget v1.2.1 | MIT | Vanilla JS, no dependencies, safe to paste into an Elementor HTML block.
  *
  * <div data-berthpass data-public-key="pk_..."></div>
  * <script src="https://YOUR-BERTHPASS-HOST/widget.js" async></script>

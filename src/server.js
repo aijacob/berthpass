@@ -19,7 +19,7 @@ import { handleMcp } from './mcp.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'public');
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 
 const baseHeaders = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
