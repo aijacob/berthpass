@@ -15,8 +15,8 @@ jobs:
       matrix:
         node: ['22.x', '24.x']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
       - uses: shivammathur/setup-php@v2
@@ -32,8 +32,8 @@ jobs:
   action:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22.x'
       - run: npm ci
@@ -44,13 +44,16 @@ jobs:
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:8787/healthz && break; sleep 1; done
           key=$(grep -o 'sk_[A-Za-z0-9]\{40\}' server.log | head -1)
           echo "::add-mask::$key"
+          pk=$(grep -o 'pk_[A-Za-z0-9]\{24\}' server.log | head -1)
           echo "key=$key" >> "$GITHUB_OUTPUT"
+          echo "pk=$pk" >> "$GITHUB_OUTPUT"
         id: boot
       - name: Audit it with the action itself
         id: audit
         uses: ./
         with:
           url: http://127.0.0.1:8787
+          public-key: ${{ steps.boot.outputs.pk }}
           secret-key: ${{ steps.boot.outputs.key }}
           fail-on: error
       - run: echo "passed=${{ steps.audit.outputs.passed }} warnings=${{ steps.audit.outputs.warnings }} failed=${{ steps.audit.outputs.failed }}"
