@@ -94,8 +94,8 @@ async function run() {
   add(write.status === 401 || write.status === 403 ? 'pass' : 'fail', 'BP14', 'Dashboard API needs a session', `answered ${write.status}`);
 
   // 5. Input handling
-  const big = await hit('POST', '/api/v1/verifications', { headers: { 'Content-Type': 'application/json', Authorization: 'Bearer sk_' + 'A'.repeat(40) }, body: '{"x":"' + 'a'.repeat(70000) + '"}' });
-  add([401, 413].includes(big.status) ? 'pass' : 'warn', 'BP15', 'Oversized bodies rejected', `answered ${big.status || big.text}`);
+  const big = await hit('POST', '/api/v1/otp/start', { headers: { 'Content-Type': 'application/json' }, body: '{"x":"' + 'a'.repeat(70000) + '"}' });
+  add(big.status === 413 ? 'pass' : 'warn', 'BP15', 'Oversized bodies rejected', big.status === 413 ? 'answered 413' : `expected 413, answered ${big.status || big.text}`);
   const trav = await hit('GET', '/assets/fonts/..%2f..%2fpackage.json');
   add(trav.status === 404 ? 'pass' : 'fail', 'BP16', 'No path traversal on static files', `answered ${trav.status}`);
   const env = await hit('GET', '/.env');

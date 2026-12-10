@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Dashboard dialogs open at the top, keep keyboard focus inside and return it to the button that opened them.
+- Integration dialogs no longer scroll sideways on phones.
+- Channels cards reflow on tablet and laptop widths.
+- The MCP setup shows the Claude Code command on three lines.
+- Deployment audit BP15 now checks for a real 413 on an oversized body instead of accepting a 401.
+- README shows every screenshot in the repo, with a dark-mode overview for GitHub's dark theme.
+
 ## 1.2.0
 
 - Renamed to berthpass. Built by Old Port.

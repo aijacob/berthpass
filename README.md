@@ -18,7 +18,10 @@
 The name comes from the port: a berth is the place a ship is cleared to dock. berthpass clears each user before they come aboard. Built by [Old Port](https://oldport.ae).
 
 <p align="center">
-  <img src="assets/screens/overview.png" alt="berthpass dashboard overview: setup checklist, verified and requested counts, daily chart and verifications by channel" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screens/overview-dark.png">
+    <img src="assets/screens/overview.png" alt="berthpass dashboard overview: setup checklist, verified and requested counts, daily chart and verifications by channel" width="100%">
+  </picture>
 </p>
 
 ## Why berthpass
@@ -174,6 +177,10 @@ One berthpass server holds as many apps as you need. Each app has a platform (we
 
 Locked recipients show on **Verifications**, where you can lift a lock. The same rules can be changed by the WordPress plugin, `PATCH /api/v1/app`, or the `update_otp_rules` MCP tool. New apps start from the `OTP_*` and `LOCKOUT_MINUTES` environment values.
 
+<p align="center"><img src="assets/screens/verifications.png" alt="Verifications page: searchable log of every code request with channel, status and attempts, and the locked recipients list" width="100%"></p>
+
+<p align="center"><img src="assets/screens/apps.png" alt="Apps page: every app as a card with its platform, URL, channels and key hint, filterable by platform" width="100%"></p>
+
 <p align="center"><img src="assets/screens/app-general.png" alt="App General tab: status switch, channel cards, OTP configuration, security and lockout, how it works and security notes" width="100%"></p>
 
 **Apps > Email customize** edits the verification email: colour band or plain header, brand colour, logo, subject, heading, greeting, message, code label, footer and copyright, with `{app}`, `{code}`, `{minutes}` and `{year}`. The preview shows it the way an inbox does, on desktop or mobile width, and you can send a test.
@@ -203,6 +210,8 @@ Upload `wordpress/berthpass-woocommerce` as a zip (the dashboard also serves it 
 
 <p align="center"><img src="assets/screens/wordpress-plugin.png" alt="WordPress plugin settings: plugin status, connection, OTP configuration, security and lockout, forms, how it works and security notes" width="100%"></p>
 
+<p align="center"><img src="assets/screens/wordpress-email.png" alt="WordPress plugin Email customize tab with a live preview of the verification email" width="100%"></p>
+
 ### Shopify
 
 <img align="right" src="assets/screens/shopify-register.png" alt="Shopify-style register form with the email confirmed and locked" width="380">
@@ -222,7 +231,7 @@ claude mcp add --transport http berthpass https://otp.yourdomain.com/mcp \
 
 Cursor, VS Code and other clients take the same URL and header in `mcp.json`. Tools: `send_verification`, `check_verification`, `get_verification`, `resend_verification`, `cancel_verification`, `list_verifications`, `get_app` and `update_otp_rules`. The key scopes the agent to one app, and requests carrying a browser `Origin` header are refused.
 
-The widget gained `data-fill-field="#email"`: after verification it writes the confirmed email or number into that field and makes it read only, which is how the Shopify and BigCommerce setups keep the verified address and the account address the same.
+<p align="center"><img src="assets/screens/mcp.png" alt="MCP setup screen in Integrations with the server URL and ready-made configs for Claude Code, Claude Desktop and Cursor" width="100%"></p>
 
 ## Deployment audit (GitHub Action)
 
@@ -283,6 +292,8 @@ Webhooks to private, loopback or link-local addresses are refused, redirects are
 
 ## The drop-in widget
 
+<img align="right" src="assets/screens/demo-mobile.png" alt="The widget on a phone, asking for an email address" width="220">
+
 For sites without a backend, such as a WordPress landing page, paste the embed code from **Apps > Keys**:
 
 ```html
@@ -291,6 +302,8 @@ For sites without a backend, such as a WordPress landing page, paste the embed c
 ```
 
 Add the site under **Apps > App and access > Widget origins**. The public key only works from those origins and only for the browser flow. When someone verifies, the page gets a `berthpass:verified` event with a signed token; check it on your server with `verifyToken` (single use) or `verifyTokenLocally` with the signing secret.
+
+<br clear="right">
 
 <p align="center"><img src="assets/screens/demo.jpg" alt="Widget demo page with the embed code, verified event log and the verification widget" width="100%"></p>
 
@@ -306,9 +319,11 @@ Under **Apps > Widget** you style the widget with a live preview of every state 
 - Alignment and density
 - Your logo, title, subtitle, button label and opt-in text
 
+<p align="center"><img src="assets/screens/widget-editor.png" alt="Widget tab: appearance controls next to a live preview of each widget state" width="100%"></p>
+
 **Apps > SMS and WhatsApp** sets the SMS text and the inbound message with live previews and an SMS part counter.
 
-Any appearance setting can be overridden on one page with data attributes: `data-theme`, `data-accent`, `data-radius`, `data-surface`, `data-align`, `data-density`, `data-font`, `data-title`, `data-subtitle`, `data-button`. The widget also supports `data-channels`, `data-collect-name`, `data-consent`, `data-target-form`, `data-gate-form`, `data-fill-field` and `data-redirect`. It uses no CSS variables, scopes every class under `bpass-`, and holds its layout against theme and Elementor kit styles.
+Any appearance setting can be overridden on one page with data attributes: `data-theme`, `data-accent`, `data-radius`, `data-surface`, `data-align`, `data-density`, `data-font`, `data-title`, `data-subtitle`, `data-button`. The widget also supports `data-channels`, `data-collect-name`, `data-consent`, `data-target-form`, `data-gate-form`, `data-fill-field` and `data-redirect`. `data-fill-field="#email"` writes the confirmed email or number into that field after verification and makes it read only, which is how the Shopify and BigCommerce setups keep the verified address and the account address the same. It uses no CSS variables, scopes every class under `bpass-`, and holds its layout against theme and Elementor kit styles.
 
 ## Security model
 

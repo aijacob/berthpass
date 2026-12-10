@@ -163,7 +163,7 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .panel-head { display: flex; align-items: center; gap: 14px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
 .panel-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
 .panel-head p { margin: 2px 0 0; font-size: 13px; color: var(--ink-3); }
-.panel-head .end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.panel-head .end { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 .ichip { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink); flex: none; }
 .ichip svg.i { width: 20px; height: 20px; }
 .ichip.ok { background: var(--ok-soft); color: var(--ok); }
@@ -177,6 +177,7 @@ input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px;
 .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
 .split > *, .editor > *, .g2 > *, .g3 > *, .g4 > * { min-width: 0; }
+.g3.ch-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .stack { display: flex; flex-direction: column; gap: 20px; }
 .stack > * { min-width: 0; }
 .span-2 { grid-column: 1 / -1; }
@@ -364,7 +365,7 @@ pre.code { margin: 0; background: #0c111d; color: #e4e7ec; padding: 18px 20px; p
 .app-card:hover { border-color: var(--line-2); }
 
 /* Modal */
-.scrim { position: fixed; inset: 0; background: rgba(12,17,29,0.55); display: grid; place-items: center; padding: 16px; z-index: 40; animation: fade 160ms var(--ease); overflow-y: auto; }
+.scrim { position: fixed; inset: 0; background: rgba(12,17,29,0.55); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; z-index: 40; animation: fade 160ms var(--ease); overflow-y: auto; }
 .modal { width: 100%; max-width: 480px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow-pop); border: 1px solid var(--line); animation: rise 220ms var(--ease); }
 .modal.wide { max-width: 640px; }
 .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 24px 28px 0; }
@@ -633,8 +634,22 @@ pre.code { margin: 0; background: #0c111d; color: #e4e7ec; padding: 18px 20px; p
       root.innerHTML = '<div class="scrim"><div class="modal ' + (opts.wide ? 'wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="m-title"><div class="modal-head"><h2 id="m-title">' + esc(opts.title) + '</h2><button class="x" data-close aria-label="Close">' + I('x') + '</button></div><div class="body">' + (opts.body || '') + '<p class="err" id="m-err" role="alert"></p></div>' +
         '<div class="foot">' + actions.map(function (a, i) { return '<button class="btn ' + (a.kind || '') + '" data-i="' + i + '">' + esc(a.label) + '</button>'; }).join('') + '</div></div></div>';
       var scrim = $('.scrim', root);
-      var close = function (v) { root.innerHTML = ''; document.removeEventListener('keydown', onKey); resolve(v); };
-      var onKey = function (e) { if (e.key === 'Escape') close(null); };
+      var opener = document.activeElement;
+      var close = function (v) {
+        root.innerHTML = ''; document.removeEventListener('keydown', onKey);
+        if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
+        resolve(v);
+      };
+      var onKey = function (e) {
+        if (e.key === 'Escape') return close(null);
+        if (e.key !== 'Tab') return;
+        var f = $$('button:not([disabled]), [href], input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', root).filter(function (x) { return x.offsetParent !== null; });
+        if (!f.length) return;
+        var a = f[0], z = f[f.length - 1];
+        if (!root.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+        else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      };
       document.addEventListener('keydown', onKey);
       scrim.addEventListener('mousedown', function (e) { if (e.target === scrim) close(null); });
       $('[data-close]', root).addEventListener('click', function () { close(null); });
@@ -649,7 +664,8 @@ pre.code { margin: 0; background: #0c111d; color: #e4e7ec; padding: 18px 20px; p
         });
       });
       var first = $('.body input:not([type=checkbox]), .body textarea', root) || $('.foot .btn:last-child', root);
-      if (first) first.focus();
+      if (first) first.focus({ preventScroll: true });
+      scrim.scrollTop = 0;
     });
   }
   function withPassword(title, text, action, label, danger) {
@@ -1298,7 +1314,7 @@ pre.code { margin: 0; background: #0c111d; color: #e4e7ec; padding: 18px 20px; p
         var mcp = b + '/mcp';
         return '<p class="soft" style="margin:0 0 16px;line-height:22px">berthpass speaks the Model Context Protocol over HTTP. An agent connected with this app\'s secret key can send and check codes, list recent verifications and change OTP rules for <b>' + esc(a.name) + '</b> only.</p>' +
           '<div class="field" style="margin-bottom:16px"><span class="label">Server URL</span><div class="keyline"><div class="keybox">' + esc(mcp) + '</div><button class="btn" style="height:44px" data-copy="' + esc(mcp) + '">' + I('copy') + 'Copy</button></div></div>' +
-          '<h3 class="sub-h">Claude Code</h3>' + codeBlock('claude mcp add --transport http berthpass ' + mcp + ' \\\n  --header "Authorization: Bearer $BERTHPASS_SECRET_KEY"', 'mcp-cc') +
+          '<h3 class="sub-h">Claude Code</h3>' + codeBlock('claude mcp add --transport http berthpass \\\n  ' + mcp + ' \\\n  --header "Authorization: Bearer $BERTHPASS_SECRET_KEY"', 'mcp-cc') +
           '<h3 class="sub-h" style="margin-top:20px">Cursor, VS Code and other clients (mcp.json)</h3>' + codeBlock(JSON.stringify({ mcpServers: { berthpass: { url: mcp, headers: { Authorization: 'Bearer sk_...' } } } }, null, 2), 'mcp-json') +
           '<h3 class="sub-h" style="margin-top:20px">Claude Desktop (through mcp-remote)</h3>' + codeBlock(JSON.stringify({ mcpServers: { berthpass: { command: 'npx', args: ['-y', 'mcp-remote', mcp, '--header', 'Authorization:${BERTHPASS_AUTH}'], env: { BERTHPASS_AUTH: 'Bearer sk_...' } } } }, null, 2), 'mcp-desktop') +
           '<p class="help" style="margin-top:12px">Tools: send_verification, check_verification, get_verification, resend_verification, cancel_verification, list_verifications, get_app, update_otp_rules. Requests with a browser Origin header are refused, so web pages cannot reach it.</p>';
@@ -1419,7 +1435,7 @@ pre.code { margin: 0; background: #0c111d; color: #e4e7ec; padding: 18px 20px; p
 
   // ================= Channels =================
   VIEWS.channels = function () {
-    main.innerHTML = '<section>' + head('Channels', 'How codes reach your users. Set in the server environment.') + '<div id="dry"></div><div class="g3" id="channels"></div></section>';
+    main.innerHTML = '<section>' + head('Channels', 'How codes reach your users. Set in the server environment.') + '<div id="dry"></div><div class="g3 ch-grid" id="channels"></div></section>';
     api('GET', '/api/admin/channels').then(function (c) {
       if (c.dryRun) $('#dry').innerHTML = '<div class="notice" style="margin-bottom:20px"><span class="ichip warn">' + I('info') + '</span><div style="min-width:0"><strong>Dry run is on</strong> <span class="soft">Nothing is sent. Codes show here and in the server log. Set DRY_RUN=false once your channels are set up.</span><div class="outbox">' +
         (c.outbox.length ? c.outbox.slice(0, 8).map(function (o) { return esc(o.at.slice(11, 19) + '  ' + o.channel + ' → ' + o.to + '  ' + o.text.replace(/\n+/g, ' ').slice(0, 140)); }).join('<br>') : 'No messages yet') + '</div></div></div>';
