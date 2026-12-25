@@ -13,6 +13,7 @@ Confirm a customer's email with a one-time code before the account is created. U
 
 * Adds a code step to WooCommerce My Account registration and the WordPress sign-up page.
 * Registration is refused on the server unless this browser confirmed the exact email being registered.
+* Accounts created during checkout are not asked for a code. To ask everyone, turn off account creation at checkout in WooCommerce, Settings, Accounts & Privacy.
 * OTP length, expiry, resend cooldown, wrong attempts, lockout and resend limit are edited here and saved to your berthpass app.
 * Email customize tab with a live preview of the verification email.
 * The secret key never reaches the browser. It can also live in wp-config.php:

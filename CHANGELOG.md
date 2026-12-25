@@ -5,6 +5,7 @@
 - **Security:** `POST /api/v1/verifications/check` no longer returns `valid: true` for an address that was verified earlier when the code is wrong, empty or already used. It now answers `valid: false` with reason `already_used`. Update if you check codes by `to`.
 - A malformed cookie gets a 401 instead of a server error.
 - The WhatsApp webhook verify token is compared in constant time.
+- WooCommerce plugin: the settings page says so when customers can create an account at checkout, where no code is asked for.
 
 ## 1.2.1
 
