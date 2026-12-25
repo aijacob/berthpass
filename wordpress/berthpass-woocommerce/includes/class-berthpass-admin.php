@@ -311,6 +311,9 @@ class Berthpass_WC_Admin
             printf('<label class="zcheck"><input type="checkbox" name="forms[]" value="%1$s"%2$s><span><b>%3$s</b><em>%4$s</em></span></label>', esc_attr($k), checked(in_array($k, $o['forms'], true), true, false), esc_html($f[0]), $f[1] ? esc_html__('Available on this site', 'berthpass-wc') : esc_html__('Not active on this site', 'berthpass-wc'));
         }
         echo '</div>';
+        if (class_exists('WooCommerce') && get_option('woocommerce_enable_signup_and_login_from_checkout') === 'yes') {
+            echo '<div class="znotice warning">' . esc_html__('Customers can also create an account at checkout, and those accounts are not asked for a code. To ask everyone, turn that off in WooCommerce, Settings, Accounts & Privacy.', 'berthpass-wc') . '</div>';
+        }
         self::card_close();
 
         echo '<div class="zactions"><button type="submit" class="zbtn">' . self::icon('save') . esc_html__('Save settings', 'berthpass-wc') . '</button></div></form>';
