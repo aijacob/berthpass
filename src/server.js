@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, channelStatus } from './config.js';
 import { originAllowed, ensureDefaultSite, getSite, getSiteByPublicKey, getSiteBySecretKey, sweep, db, now } from './db.js';
-import { readBody, parseJson, send, clientIp, httpError, escapeHtml, rateHit } from './util.js';
+import { readBody, parseJson, send, clientIp, httpError, escapeHtml, rateHit, safeEqual } from './util.js';
 import { ipAllowed } from './security.js';
 import { startVerification, resendCode, checkCode, requestStatus, cancelRequest, handleInbound, siteChannels, modeFor } from './otp.js';
 import { verifyToken } from './tokens.js';
@@ -83,7 +83,7 @@ function serveFile(res, file, extraHeaders = {}) {
 const adminCsp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 const adminHeaders = { 'Content-Security-Policy': adminCsp, 'X-Frame-Options': 'DENY', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cache-Control': 'no-store' };
 
-const API_REASON_TO_STATUS = { wrong_code: 'pending', blocked: 'blocked', locked: 'locked', expired: 'expired', canceled: 'canceled', failed: 'failed', inbound_mode: 'pending' };
+const API_REASON_TO_STATUS = { wrong_code: 'pending', blocked: 'blocked', locked: 'locked', expired: 'expired', canceled: 'canceled', failed: 'failed', inbound_mode: 'pending', already_used: 'expired' };
 
 // ---- Router -----------------------------------------------------------------------
 async function route(req, res) {
@@ -204,7 +204,7 @@ async function route(req, res) {
   // ---- Inbound webhooks ---------------------------------------------------------------
   if (p === '/webhooks/whatsapp') {
     if (m === 'GET') {
-      if (q.get('hub.mode') === 'subscribe' && config.whatsapp.verifyToken && q.get('hub.verify_token') === config.whatsapp.verifyToken) {
+      if (q.get('hub.mode') === 'subscribe' && config.whatsapp.verifyToken && safeEqual(q.get('hub.verify_token') || '', config.whatsapp.verifyToken)) {
         return send(res, 200, q.get('hub.challenge') || '');
       }
       return send(res, 403, 'Verification failed');
@@ -283,7 +283,7 @@ async function route(req, res) {
 
 function demoPage(res, q) {
   const key = q.get('app') || db.prepare('SELECT public_key FROM sites WHERE active=1 ORDER BY created_at LIMIT 1').get()?.public_key || '';
-  const html = fs.readFileSync(path.join(publicDir, 'demo.html'), 'utf8').replaceAll('{{PUBLIC_KEY}}', escapeHtml(key)).replaceAll('{{BASE}}', escapeHtml(config.publicUrl));
+  const html = fs.readFileSync(path.join(publicDir, 'demo.html'), 'utf8').replaceAll('{{PUBLIC_KEY}}', () => escapeHtml(key)).replaceAll('{{BASE}}', () => escapeHtml(config.publicUrl));
   send(res, 200, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...baseHeaders,
     'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     'X-Frame-Options': 'DENY' });
