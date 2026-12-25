@@ -172,6 +172,19 @@ async function main() {
     assert.deepEqual(good.metadata, { plan: 'pro' });
     ok('API send and check: wrong code returns valid:false with attempts left, right code returns ref and metadata');
 
+    // ---- A finished verification must not pass anyone else ----
+    const other = code1 === '000000' ? '111111' : '000000';
+    for (const attempt of [{ to: v1.to, code: other }, { to: v1.to, code: '' }, { to: v1.to, code: code1 }, { id: v1.id, code: other }, { id: v1.id, code: '' }]) {
+      const again = await zt.check(attempt);
+      assert.equal(again.valid, false, `check ${JSON.stringify(attempt)} after a verification`);
+      assert.equal(again.reason, 'already_used');
+      assert.equal(again.token, undefined);
+    }
+    assert.equal((await zt.check({ id: v1.id, code: code1 })).valid, true); // a client retry
+    ok('A used code is spent: wrong, empty or replayed codes for a verified address are refused');
+    assert.equal((await raw(A.base, 'GET', '/api/admin/me', { headers: { Cookie: 'bp_session=%E0%A4%A' } })).status, 401);
+    ok('A malformed cookie is a normal 401, not a server error');
+
     // ---- Webhook with timestamped signature, verified by the SDK ----
     await new Promise((r) => setTimeout(r, 300));
     assert.equal(hooks.length, 1);

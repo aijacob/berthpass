@@ -73,7 +73,7 @@ async function callTool(site, name, args, ctx) {
     case 'send_verification': return startVerification(site, { channel: a.channel, to: a.to, ref: a.ref }, ctx, 'api');
     case 'check_verification':
       try { return await checkCode(site, { id: a.id, to: a.to, code: String(a.code ?? '') }); } catch (e) {
-        const status = { wrong_code: 'pending', blocked: 'blocked', locked: 'locked', expired: 'expired', canceled: 'canceled', failed: 'failed' }[e.extra?.reason];
+        const status = { wrong_code: 'pending', blocked: 'blocked', locked: 'locked', expired: 'expired', canceled: 'canceled', failed: 'failed', already_used: 'expired' }[e.extra?.reason];
         if (status) return { id: a.id || null, valid: false, status, reason: e.extra.reason, message: e.message, attemptsLeft: e.extra.attemptsLeft };
         throw e;
       }

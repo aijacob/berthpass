@@ -248,10 +248,17 @@ export async function resendCode(site, body) {
 
 export async function checkCode(site, body) {
   const r = loadRequest(site, body);
-  if (r.status === 'verified') return finishPayload(site, r);
+  const code = String(body.code || '').replace(/\D/g, '');
+  if (r.status === 'verified') {
+    // A code works once. The one exception is a client retry: the same verification id with the same
+    // correct code, before it expires. Looking a verification up by address, or sending a wrong or
+    // empty code, must never pass because the person verified earlier.
+    const retry = Boolean(body.requestId || body.id) && r.expires_at >= now() && safeEqual(outHash(r.id, code), r.code_hash);
+    if (r.mode === 'send' && !retry) throw err(410, 'This code was already used. Ask for a new one.', 'already_used');
+    return finishPayload(site, r);
+  }
   if (r.mode !== 'send') throw err(400, 'The user finishes this by sending the code from their phone.', 'inbound_mode');
   if (r.status !== 'pending') throw err(410, r.status === 'blocked' ? 'Too many wrong codes. Ask for a new one.' : 'This code has expired. Ask for a new one.', r.status);
-  const code = String(body.code || '').replace(/\D/g, '');
   if (code.length < 4 || code.length > 8) throw err(400, 'Enter the code from your message.', 'invalid_code_format');
   const S = site.settings;
   assertNotLocked(site, r.destination);
