@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.2
 
 - **Security:** `POST /api/v1/verifications/check` no longer returns `valid: true` for an address that was verified earlier when the code is wrong, empty or already used. It now answers `valid: false` with reason `already_used`. Update if you check codes by `to`.
 - A malformed cookie gets a 401 instead of a server error.
